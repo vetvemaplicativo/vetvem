@@ -60,7 +60,12 @@ class Vv2Icon extends StatelessWidget {
       this.duotone = false});
 
   @override
-  Widget build(BuildContext context) => Image.asset(
+  // Align com fator 1: com espaço solto ocupa só o tamanho do ícone; com
+  // espaço fixo maior (ex.: círculo de 40), centraliza em vez de esticar.
+  Widget build(BuildContext context) => Align(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Image.asset(
         'assets/icons/phosphor/${duotone ? 'phd' : 'ph'}_$name.png',
         width: size,
         height: size,
@@ -69,7 +74,7 @@ class Vv2Icon extends StatelessWidget {
         filterQuality: FilterQuality.medium,
         semanticLabel: semanticLabel,
         excludeFromSemantics: semanticLabel == null,
-      );
+      ));
 }
 
 /// Ícone de categoria: Phosphor quando existe par, senão o Material de sempre.
