@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../theme/vv2/vv_icons.dart';
 import '../../theme/vv2/vv2_tokens.dart';
 import '../../widgets/auth_widgets.dart';
 import '../../widgets/vv_header.dart';
@@ -63,7 +64,7 @@ class _RatingForm extends GetView<RatingController> {
                             color: Vv2.primaryContainer,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.person,
+                          child: const VvIcon(VvFn.user,
                               color: Vv2.primary, size: 26),
                         ),
                         const SizedBox(width: 12),
@@ -199,8 +200,8 @@ class _StarPicker extends StatelessWidget {
             radius: 26,
             child: Padding(
               padding: const EdgeInsets.all(4),
-              child: Icon(
-                filled ? Icons.star_rounded : Icons.star_outline_rounded,
+              child: VvIcon(
+                filled ? VvFn.ratingFilled : VvFn.ratingEmpty,
                 size: 44,
                 color: filled ? Vv2.brand : Vv2.outline,
               ),
@@ -237,7 +238,7 @@ class _SuccessView extends GetView<RatingController> {
                       color: Vv2.successBg,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.check_circle_rounded,
+                    child: const VvIcon(VvFn.success,
                         color: Vv2.successFg, size: 56),
                   ),
                 ),
@@ -259,10 +260,10 @@ class _SuccessView extends GetView<RatingController> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(5, (i) {
                         final filled = i < controller.selectedStars.value;
-                        return Icon(
+                        return VvIcon(
                           filled
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
+                              ? VvFn.ratingFilled
+                              : VvFn.ratingEmpty,
                           color: filled ? Vv2.brand : Vv2.outline,
                           size: 32,
                         );

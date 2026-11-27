@@ -215,7 +215,7 @@ class _ConsultaCard extends StatelessWidget {
                               ],
                               const SizedBox(height: 6),
                               Row(children: [
-                                const Icon(Icons.calendar_today_outlined,
+                                const VvIcon(VvFn.calendar,
                                     size: 15, color: Vv2.textSecondary),
                                 const SizedBox(width: 6),
                                 Flexible(
@@ -241,7 +241,7 @@ class _ConsultaCard extends StatelessWidget {
                 const Divider(height: 1, color: Vv2.divider),
                 TextButton.icon(
                   onPressed: () => _showCancelInfo(context),
-                  icon: const Icon(Icons.close, size: 18),
+                  icon: const VvIcon(VvFn.close, size: 18),
                   label: Text('Cancelar', style: Vv2.t(15, 20, 700, color: const Color(0xFF8C1D18))),
                   style: TextButton.styleFrom(
                       foregroundColor: const Color(0xFF8C1D18),
@@ -258,7 +258,7 @@ class _ConsultaCard extends StatelessWidget {
                     'date': item.date,
                     'specialty': item.specialty,
                   }),
-                  icon: const Icon(Icons.star_outline_rounded, size: 20),
+                  icon: const VvIcon(VvFn.ratingEmpty, size: 20),
                   label: Text('Avaliar atendimento',
                       style: Vv2.t(15, 20, 700, color: Vv2.primary)),
                   style: TextButton.styleFrom(
@@ -273,10 +273,10 @@ class _ConsultaCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Row(
                     children: [
-                      ...List.generate(5, (i) => Icon(
+                      ...List.generate(5, (i) => VvIcon(
                             i < item.rating!
-                                ? Icons.star_rounded
-                                : Icons.star_outline_rounded,
+                                ? VvFn.ratingFilled
+                                : VvFn.ratingEmpty,
                             color: i < item.rating!
                                 ? const Color(0xFFE0A100)
                                 : const Color(0xFFD1D5DB),

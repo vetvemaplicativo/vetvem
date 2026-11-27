@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../theme/vv2/vv_icons.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -43,7 +44,7 @@ class ProntuarioView extends StatelessWidget {
                 tooltip: 'Baixar / Compartilhar PDF',
                 constraints:
                     const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: const Icon(Icons.picture_as_pdf_rounded,
+                icon: const VvIcon(VvFn.pdf,
                     color: Vv2.onPrimaryContainer, size: 22),
                 onPressed: () => _openPdfPreview(
                     context, item, peso, vacinas, medicamentos,
@@ -72,7 +73,7 @@ class ProntuarioView extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.verified_rounded,
+                      const VvIcon(VvFn.verified,
                           color: Vv2.primary, size: 18),
                       const SizedBox(width: 10),
                       Expanded(
@@ -107,7 +108,7 @@ class ProntuarioView extends StatelessWidget {
                 // Peso
                 if (peso.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.monitor_weight_outlined,
+                    icon: VvFn.weight,
                     color: AppColors.textMedium,
                     title: 'Peso registrado',
                     child: Text('$peso kg',
@@ -122,7 +123,7 @@ class ProntuarioView extends StatelessWidget {
                 // Vacinas
                 if (vacinas.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.vaccines_outlined,
+                    icon: VvFn.vaccine,
                     color: const Color(0xFF22C55E),
                     title: 'Vacinas aplicadas',
                     child: Column(
@@ -131,7 +132,7 @@ class ProntuarioView extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
                             children: [
-                              const Icon(Icons.check_circle_rounded,
+                              const VvIcon(VvFn.success,
                                   size: 14, color: Color(0xFF22C55E)),
                               const SizedBox(width: 8),
                               Expanded(
@@ -165,7 +166,7 @@ class ProntuarioView extends StatelessWidget {
                 // Medicamentos
                 if (medicamentos.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.medication_outlined,
+                    icon: VvFn.medication,
                     color: const Color(0xFF3B82F6),
                     title: 'Medicamentos prescritos',
                     child: Column(
@@ -212,7 +213,7 @@ class ProntuarioView extends StatelessWidget {
                 // Observações
                 if (observacoes.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.notes_rounded,
+                    icon: VvFn.notes,
                     color: const Color(0xFFF59E0B),
                     title: 'Observações clínicas',
                     child: Text(observacoes,
@@ -227,7 +228,7 @@ class ProntuarioView extends StatelessWidget {
                 // Anexos (fotos e PDFs enviados pelo veterinário)
                 if ((p['anexos'] as List?)?.isNotEmpty == true) ...[
                   _Section(
-                    icon: Icons.attach_file_rounded,
+                    icon: VvFn.attachment,
                     color: Vv2.primary,
                     title: 'Anexos',
                     child: AnexosLinks(items: p['anexos'] as List),
@@ -238,7 +239,7 @@ class ProntuarioView extends StatelessWidget {
                 // Complementos
                 if (complementos.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.add_comment_rounded,
+                    icon: VvFn.addendum,
                     color: const Color(0xFF8B5CF6),
                     title: 'Complementos (${complementos.length})',
                     child: Column(
@@ -289,7 +290,7 @@ class ProntuarioView extends StatelessWidget {
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.lock_outline,
+                      VvIcon(VvFn.lock,
                           size: 14, color: AppColors.textLight),
                       SizedBox(width: 8),
                       Expanded(
@@ -310,7 +311,7 @@ class ProntuarioView extends StatelessWidget {
                   onPressed: () => _openPdfPreview(
                       context, item, peso, vacinas, medicamentos,
                       observacoes, complementos),
-                  icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                  icon: const VvIcon(VvFn.pdf, size: 18),
                   label: const Text('Ver / Baixar PDF'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Vv2.onPrimaryContainer,
@@ -763,7 +764,7 @@ class ProntuarioView extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  final IconData icon;
+  final VvFn icon;
   final Color color;
   final String title;
   final Widget child;
@@ -788,7 +789,7 @@ class _Section extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: Vv2.primary),
+              VvIcon(icon, size: 18, color: Vv2.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Semantics(

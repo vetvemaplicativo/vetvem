@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../theme/vv2/vv_icons.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/vv2/vv2_tokens.dart';
@@ -58,7 +59,7 @@ class HomeAlerts extends StatelessWidget {
 }
 
 class _AlertHeader extends StatelessWidget {
-  final IconData icon;
+  final VvFn icon;
   final String title;
   final String deadline;
   final String detail;
@@ -88,7 +89,7 @@ class _AlertHeader extends StatelessWidget {
                 height: 36,
                 decoration: const BoxDecoration(
                     color: Colors.white, shape: BoxShape.circle),
-                child: Icon(icon, size: 20, color: fg),
+                child: VvIcon(icon, size: 20, color: fg),
               ),
               const SizedBox(width: 12),
               Expanded(child: Text(title, style: Vv2.t(17, 24, 700))),
@@ -127,7 +128,7 @@ class _RelocationAlertState extends State<_RelocationAlert> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) => ConfirmSheet(
-        icon: Icons.undo_rounded,
+        icon: VvFn.refund,
         color: AppColors.error,
         title: 'Cancelar e devolver o pagamento?',
         highlight:
@@ -156,7 +157,7 @@ class _RelocationAlertState extends State<_RelocationAlert> {
   Widget build(BuildContext context) {
     final c = widget.item;
     final header = _AlertHeader(
-      icon: Icons.swap_vert_rounded,
+      icon: VvFn.relocation,
       title: 'Escolha outro profissional',
       deadline: c.relocationDeadline != null
           ? 'Escolha até ${_hhmm(c.relocationDeadline!)}'
@@ -232,7 +233,7 @@ class _ProposalAlertState extends State<_ProposalAlert> {
 
   Future<void> _answer(
     Object choice, {
-    required IconData icon,
+    required VvFn icon,
     required Color color,
     required String title,
     required String highlight,
@@ -278,7 +279,7 @@ class _ProposalAlertState extends State<_ProposalAlert> {
     final p = item.proposals[i];
     _answer(
       i,
-      icon: Icons.event_available_rounded,
+      icon: VvFn.calendarCheck,
       color: const Color(0xFF22C55E),
       title: 'Confirmar este horário?',
       highlight: '${p['date']} às ${p['time']}',
@@ -309,7 +310,7 @@ class _ProposalAlertState extends State<_ProposalAlert> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _AlertHeader(
-            icon: Icons.calendar_month_outlined,
+            icon: VvFn.calendar,
             title: '${c.vetName} sugeriu novos horários',
             deadline: c.proposalDeadline != null
                 ? 'Escolha até ${_ddmmHhmm(c.proposalDeadline!)}'
@@ -340,7 +341,7 @@ class _ProposalAlertState extends State<_ProposalAlert> {
                   ? null
                   : () => _answer(
                         'none',
-                        icon: Icons.groups_rounded,
+                        icon: VvFn.otherVets,
                         color: AppColors.primary,
                         title: 'Quer ver outros profissionais?',
                         highlight: 'Mesmo dia e horário',
@@ -364,7 +365,7 @@ class _ProposalAlertState extends State<_ProposalAlert> {
                   ? null
                   : () => _answer(
                         'cancel',
-                        icon: Icons.undo_rounded,
+                        icon: VvFn.refund,
                         color: AppColors.error,
                         title: 'Cancelar a consulta?',
                         highlight: 'Estorno total',
@@ -413,7 +414,7 @@ class _TimeChip extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.calendar_month_outlined,
+                  const VvIcon(VvFn.calendar,
                       size: 18, color: _propFg),
                   const SizedBox(width: 8),
                   Flexible(

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../theme/vv2/vv_icons.dart';
 import 'package:http/http.dart' as http;
 import '../../theme/app_theme.dart';
 import '../../theme/vv2/vv2_tokens.dart';
@@ -70,7 +71,7 @@ class _ProposalCardState extends State<ProposalCard> {
 
   Future<void> _answer(
     Object choice, {
-    required IconData icon,
+    required VvFn icon,
     required Color color,
     required String title,
     required String highlight,
@@ -143,7 +144,7 @@ class _ProposalCardState extends State<ProposalCard> {
                     ? null
                     : () => _answer(
                           i,
-                          icon: Icons.event_available_rounded,
+                          icon: VvFn.calendarCheck,
                           color: const Color(0xFF22C55E),
                           title: 'Confirmar este horário?',
                           highlight:
@@ -155,7 +156,7 @@ class _ProposalCardState extends State<ProposalCard> {
                           okMsg:
                               'Horário confirmado: ${item.proposals[i]['date']} às ${item.proposals[i]['time']}.',
                         ),
-                icon: const Icon(Icons.event_available_rounded, size: 20),
+                icon: const VvIcon(VvFn.calendarCheck, size: 20),
                 label: Text(
                     '${item.proposals[i]['date']} às ${item.proposals[i]['time']}',
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -179,7 +180,7 @@ class _ProposalCardState extends State<ProposalCard> {
                   ? null
                   : () => _answer(
                         'none',
-                        icon: Icons.groups_rounded,
+                        icon: VvFn.otherVets,
                         color: AppColors.primary,
                         title: 'Quer ver outros profissionais?',
                         highlight: 'Mesmo dia e horário',
@@ -189,7 +190,7 @@ class _ProposalCardState extends State<ProposalCard> {
                         okTitle: 'Pedido encerrado',
                         okMsg: 'O valor será estornado automaticamente.',
                       ),
-              icon: const Icon(Icons.groups_rounded, size: 22),
+              icon: const VvIcon(VvFn.otherVets, size: 22),
               label: const Text('Quero ver outros profissionais',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               style: OutlinedButton.styleFrom(
@@ -211,7 +212,7 @@ class _ProposalCardState extends State<ProposalCard> {
                   ? null
                   : () => _answer(
                         'cancel',
-                        icon: Icons.undo_rounded,
+                        icon: VvFn.refund,
                         color: AppColors.error,
                         title: 'Cancelar a consulta?',
                         highlight: 'Estorno total',
@@ -221,7 +222,7 @@ class _ProposalCardState extends State<ProposalCard> {
                         okTitle: 'Consulta cancelada',
                         okMsg: 'O valor será estornado automaticamente.',
                       ),
-              icon: const Icon(Icons.close_rounded, size: 22),
+              icon: const VvIcon(VvFn.close, size: 22),
               label: const Text('Prefiro cancelar a consulta',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               style: OutlinedButton.styleFrom(
@@ -290,7 +291,7 @@ class InstructionsCard extends StatelessWidget {
 /// Folha de confirmação (padrão VvSheet): título, mensagem, destaque em
 /// cartão creme e ações em pílula.
 class ConfirmSheet extends StatelessWidget {
-  final IconData icon;
+  final VvFn icon;
   final Color color;
   final String title, highlight, message, confirmLabel;
   // Ação secundária opcional (ex.: "Cancelar e pedir estorno"): fecha a folha com 'extra'.
@@ -340,7 +341,7 @@ class ConfirmSheet extends StatelessWidget {
       ],
       children: [
         VvInfoCard(
-          leading: Icon(icon, color: accent, size: 22),
+          leading: VvIcon(icon, color: accent, size: 22),
           label: highlight,
           labelColor: accent,
         ),

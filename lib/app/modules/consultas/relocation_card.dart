@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../theme/vv2/vv_icons.dart';
 import 'package:http/http.dart' as http;
 import '../../routes/app_routes.dart';
 import '../../theme/app_theme.dart';
@@ -79,7 +80,7 @@ class _RelocationCardState extends State<RelocationCard> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) => ConfirmSheet(
-        icon: Icons.person_search_rounded,
+        icon: VvFn.changeVet,
         color: AppColors.primary,
         title: 'Escolher este profissional?',
         highlight: '${o['vetName']}',
@@ -110,7 +111,7 @@ class _RelocationCardState extends State<RelocationCard> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) => ConfirmSheet(
-        icon: Icons.undo_rounded,
+        icon: VvFn.refund,
         color: AppColors.error,
         title: 'Cancelar e devolver o pagamento?',
         highlight: item.value.isNotEmpty ? 'Estorno de R\$ ${item.value}' : 'Estorno total',
@@ -203,7 +204,7 @@ class _RelocationCardState extends State<RelocationCard> {
           VvPillButton(
             label: 'Cancelar consulta e devolver meu pagamento',
             kind: VvPillKind.danger,
-            leading: const Icon(Icons.undo_rounded, size: 20, color: Colors.white),
+            leading: const VvIcon(VvFn.refund, size: 20, color: Colors.white),
             onTap: _busy ? null : _cancel,
           ),
         ],
@@ -329,7 +330,7 @@ class RelocationBanner extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                    const VvIcon(VvFn.forward, color: Colors.white),
                   ],
                 ),
               ),

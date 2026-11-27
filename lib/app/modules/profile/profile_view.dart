@@ -92,7 +92,7 @@ class ProfileView extends GetView<ProfileController> {
                   const SizedBox(height: 20),
                   OutlinedButton.icon(
                     onPressed: () => _showLogoutDialog(context),
-                    icon: const Icon(Icons.logout, color: _kRed, size: 20),
+                    icon: const VvIcon(VvFn.logout, color: _kRed, size: 20),
                     label: Text('Sair da conta',
                         style: Vv2.t(16, 22, 700, color: _kRed)),
                     style: OutlinedButton.styleFrom(
@@ -194,7 +194,7 @@ class ProfileView extends GetView<ProfileController> {
                     child: controller.isUploadingPhoto.value
                         ? const CircularProgressIndicator(
                             strokeWidth: 2, color: Vv2.primary)
-                        : const Icon(Icons.camera_alt_outlined,
+                        : const VvIcon(VvFn.camera,
                             size: 15, color: Vv2.primary),
                   ),
                 ),
@@ -239,7 +239,7 @@ class ProfileView extends GetView<ProfileController> {
                 minimumSize: const Size.fromHeight(Vv2.tapMin),
                 shape: const StadiumBorder(),
               ),
-              icon: const Icon(Icons.edit_outlined, size: 18),
+              icon: const VvIcon(VvFn.edit, size: 18),
               label: Text('Editar perfil',
                   style: Vv2.t(15, 20, 700, color: Vv2.primary)),
             ),
@@ -272,7 +272,7 @@ class ProfileView extends GetView<ProfileController> {
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                   labelText: 'Nome completo',
-                  prefixIcon: Icon(Icons.person_outline)),
+                  prefixIcon: VvIcon(VvFn.user)),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -280,7 +280,7 @@ class ProfileView extends GetView<ProfileController> {
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
                   labelText: 'E-mail',
-                  prefixIcon: Icon(Icons.email_outlined)),
+                  prefixIcon: VvIcon(VvFn.email)),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -290,7 +290,7 @@ class ProfileView extends GetView<ProfileController> {
               decoration: const InputDecoration(
                   labelText: 'Celular',
                   hintText: '(21) 9 9999-9999',
-                  prefixIcon: Icon(Icons.phone_outlined)),
+                  prefixIcon: VvIcon(VvFn.phone)),
             ),
             const SizedBox(height: 24),
             ElevatedButton(
@@ -445,7 +445,7 @@ class ProfileView extends GetView<ProfileController> {
         margin: const EdgeInsets.all(16),
         borderRadius: 12,
         duration: const Duration(seconds: 2),
-        icon: const Icon(Icons.check_circle_outline, color: Colors.white),
+        icon: const VvIcon(VvFn.success, color: Colors.white),
       );
 
   // ignore: unused_element
@@ -464,7 +464,7 @@ class ProfileView extends GetView<ProfileController> {
         title: 'Foto de perfil',
         children: [
           VvInfoCard(
-            leading: const Icon(Icons.camera_alt_outlined,
+            leading: const VvIcon(VvFn.camera,
                 color: Vv2.primary),
             label: 'Tirar foto',
             value: 'Usar a câmera do dispositivo',
@@ -474,7 +474,7 @@ class ProfileView extends GetView<ProfileController> {
             },
           ),
           VvInfoCard(
-            leading: const Icon(Icons.photo_library_outlined,
+            leading: const VvIcon(VvFn.gallery,
                 color: Vv2.primary),
             label: 'Escolher da galeria',
             value: 'Selecionar uma foto existente',
@@ -587,7 +587,7 @@ class _PetCard extends StatelessWidget {
           IconButton(
             tooltip: 'Opções de ${pet.name}',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.more_vert, color: Vv2.textSecondary, size: 24),
+            icon: const VvIcon(VvFn.more, color: Vv2.textSecondary, size: 24),
             onPressed: () => _showPetOptions(context),
           ),
         ],
@@ -639,7 +639,7 @@ class _PetCard extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.calendar_today_outlined, size: 48, color: Vv2.outline),
+                        VvIcon(VvFn.calendar, size: 48, color: Vv2.outline),
                         const SizedBox(height: 12),
                         const Text('Nenhuma consulta concluída', style: TextStyle(color: Vv2.textSecondary)),
                       ],
@@ -698,7 +698,7 @@ class _PetCard extends StatelessWidget {
                                       style: TextStyle(fontSize: 11, color: Vv2.primary, fontWeight: FontWeight.w600)),
                                 )
                               else
-                                const Icon(Icons.lock_outline, size: 16, color: Vv2.outline),
+                                const VvIcon(VvFn.lock, size: 16, color: Vv2.outline),
                             ]),
                           ),
                         ),
@@ -720,7 +720,7 @@ class _PetCard extends StatelessWidget {
         title: pet.name,
         children: [
           VvInfoCard(
-            leading: const Icon(Icons.edit_outlined, color: Vv2.primary),
+            leading: const VvIcon(VvFn.edit, color: Vv2.primary),
             label: 'Editar informações',
             onTap: () {
               Get.back();
@@ -728,7 +728,7 @@ class _PetCard extends StatelessWidget {
             },
           ),
           VvInfoCard(
-            leading: const Icon(Icons.delete_outline, color: _kRed),
+            leading: const VvIcon(VvFn.delete, color: _kRed),
             label: 'Remover pet',
             labelColor: _kRed,
             onTap: () {
@@ -853,7 +853,7 @@ class _EditPetSheetState extends State<_EditPetSheet> {
                   const Text('Ano', style: TextStyle(fontWeight: FontWeight.w600)),
                   Row(children: [
                     IconButton(
-                      icon: const Icon(Icons.remove_circle_outline),
+                      icon: const VvIcon(VvFn.decrease),
                       onPressed: selectedYear > 2000
                           ? () => setS(() => selectedYear--)
                           : null,
@@ -861,7 +861,7 @@ class _EditPetSheetState extends State<_EditPetSheet> {
                     Text('$selectedYear',
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     IconButton(
-                      icon: const Icon(Icons.add_circle_outline),
+                      icon: const VvIcon(VvFn.increase),
                       onPressed: selectedYear < now.year
                           ? () => setS(() => selectedYear++)
                           : null,
@@ -979,7 +979,7 @@ class _EditPetSheetState extends State<_EditPetSheet> {
                       width: 24, height: 24,
                       decoration: const BoxDecoration(
                           color: Vv2.primary, shape: BoxShape.circle),
-                      child: const Icon(Icons.camera_alt,
+                      child: const VvIcon(VvFn.camera,
                           color: Colors.white, size: 13),
                     ),
                   ),
@@ -1017,7 +1017,7 @@ class _EditPetSheetState extends State<_EditPetSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.cake_outlined, color: Vv2.primary, size: 20),
+                  const VvIcon(VvFn.birthDate, color: Vv2.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1047,7 +1047,7 @@ class _EditPetSheetState extends State<_EditPetSheet> {
                       ),
                     ),
                   ],
-                  const Icon(Icons.chevron_right, color: Vv2.outline, size: 20),
+                  const VvIcon(VvFn.forward, color: Vv2.outline, size: 20),
                 ],
               ),
             ),
@@ -1100,7 +1100,7 @@ class _AddPetCard extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.add_rounded,
+              const VvIcon(VvFn.add,
                   color: Vv2.onPrimaryContainer, size: 22),
               const SizedBox(width: 8),
               Flexible(
@@ -1188,13 +1188,13 @@ class _AddPetSheetState extends State<_AddPetSheet> {
                   const Text('Ano', style: TextStyle(fontWeight: FontWeight.w600)),
                   Row(children: [
                     IconButton(
-                      icon: const Icon(Icons.remove_circle_outline),
+                      icon: const VvIcon(VvFn.decrease),
                       onPressed: selectedYear > 2000 ? () => setS(() => selectedYear--) : null,
                     ),
                     Text('$selectedYear',
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     IconButton(
-                      icon: const Icon(Icons.add_circle_outline),
+                      icon: const VvIcon(VvFn.increase),
                       onPressed: selectedYear < now.year ? () => setS(() => selectedYear++) : null,
                     ),
                   ]),
@@ -1290,7 +1290,7 @@ class _AddPetSheetState extends State<_AddPetSheet> {
                       child: _photoBase64.isEmpty
                           ? _pickingPhoto
                               ? const CircularProgressIndicator(strokeWidth: 2)
-                              : const Icon(Icons.pets,
+                              : const VvIcon(VvFn.petFallback,
                                   color: Vv2.primary, size: 36)
                           : null,
                     ),
@@ -1300,7 +1300,7 @@ class _AddPetSheetState extends State<_AddPetSheet> {
                         width: 26, height: 26,
                         decoration: const BoxDecoration(
                             color: Vv2.primary, shape: BoxShape.circle),
-                        child: const Icon(Icons.camera_alt,
+                        child: const VvIcon(VvFn.camera,
                             color: Colors.white, size: 14),
                       ),
                     ),
@@ -1378,7 +1378,7 @@ class _AddPetSheetState extends State<_AddPetSheet> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.cake_outlined, color: Vv2.primary, size: 20),
+                    const VvIcon(VvFn.birthDate, color: Vv2.primary, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -1406,7 +1406,7 @@ class _AddPetSheetState extends State<_AddPetSheet> {
                         ),
                       ),
                     ],
-                    const Icon(Icons.chevron_right, color: Vv2.outline, size: 20),
+                    const VvIcon(VvFn.forward, color: Vv2.outline, size: 20),
                   ],
                 ),
               ),
@@ -1467,7 +1467,7 @@ class _AddPetSheetState extends State<_AddPetSheet> {
                           width: 2),
                     ),
                     child: _castrated
-                        ? const Icon(Icons.check, size: 14, color: Colors.white)
+                        ? const VvIcon(VvFn.check, size: 14, color: Colors.white)
                         : null,
                   ),
                   const SizedBox(width: 10),
@@ -1575,13 +1575,13 @@ class _SettingsList extends StatelessWidget {
   const _SettingsList({required this.controller});
 
   static const _items = [
-    (Icons.person_outline,         'Editar perfil',           'edit'),
-    (Icons.notifications_outlined, 'Notificações',            'notifications'),
-    (Icons.location_on_outlined,   'Endereços salvos',        'addresses'),
-    (Icons.payment_outlined,       'Métodos de pagamento',    'payment'),
-    (Icons.help_outline,           'Ajuda e suporte',         'help'),
-    (Icons.privacy_tip_outlined,   'Privacidade',             'privacy'),
-    (Icons.description_outlined,   'Termos de Uso',           'terms'),
+    (VvFn.user,         'Editar perfil',           'edit'),
+    (VvFn.notifications, 'Notificações',            'notifications'),
+    (VvFn.location,   'Endereços salvos',        'addresses'),
+    (VvFn.card,       'Métodos de pagamento',    'payment'),
+    (VvFn.help,           'Ajuda e suporte',         'help'),
+    (VvFn.privacy,   'Privacidade',             'privacy'),
+    (VvFn.terms,   'Termos de Uso',           'terms'),
   ];
 
   @override
@@ -1594,7 +1594,7 @@ class _SettingsList extends StatelessWidget {
         boxShadow: Vv2.cardShadow,
       ),
       child: Column(
-        children: _items.indexed.map(((int, (IconData, String, String)) e) {
+        children: _items.indexed.map(((int, (VvFn, String, String)) e) {
           final (i, (icon, label, action)) = e;
           return Column(
             children: [
@@ -1626,7 +1626,7 @@ class _SettingsList extends StatelessWidget {
                       height: 40,
                       decoration: const BoxDecoration(
                           color: Vv2.pressedSurface, shape: BoxShape.circle),
-                      child: Icon(icon, color: Vv2.onPrimaryContainer, size: 21),
+                      child: VvIcon(icon, color: Vv2.onPrimaryContainer, size: 21),
                     ),
                     const SizedBox(width: 14),
                     Expanded(child: Text(label, style: Vv2.t(16, 22, 600))),
@@ -1664,7 +1664,7 @@ class _SettingsList extends StatelessWidget {
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
                   labelText: 'Nome completo',
-                  prefixIcon: Icon(Icons.person_outline)),
+                  prefixIcon: VvIcon(VvFn.user)),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -1672,7 +1672,7 @@ class _SettingsList extends StatelessWidget {
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
                   labelText: 'E-mail',
-                  prefixIcon: Icon(Icons.email_outlined)),
+                  prefixIcon: VvIcon(VvFn.email)),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -1682,7 +1682,7 @@ class _SettingsList extends StatelessWidget {
               decoration: const InputDecoration(
                   labelText: 'Celular',
                   hintText: '(21) 9 9999-9999',
-                  prefixIcon: Icon(Icons.phone_outlined)),
+                  prefixIcon: VvIcon(VvFn.phone)),
             ),
             const SizedBox(height: 24),
             ElevatedButton(
@@ -1700,7 +1700,7 @@ class _SettingsList extends StatelessWidget {
                     margin: const EdgeInsets.all(16),
                     borderRadius: 12,
                     duration: const Duration(seconds: 2),
-                    icon: const Icon(Icons.check_circle_outline,
+                    icon: const VvIcon(VvFn.success,
                         color: Colors.white));
               },
               child: const Text('Salvar alterações'),
@@ -1749,7 +1749,7 @@ class _SettingsList extends StatelessWidget {
         child: Column(
           children: [
             _HelpTile(
-              icon: Icons.email_outlined,
+              icon: VvFn.email,
               title: 'Enviar e-mail',
               subtitle: 'suporte@vetvem.com.br',
               onTap: () async {
@@ -1763,7 +1763,7 @@ class _SettingsList extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _HelpTile(
-              icon: Icons.quiz_outlined,
+              icon: VvFn.faq,
               title: 'Perguntas frequentes',
               subtitle: 'Respostas para as dúvidas mais comuns',
               onTap: () {
@@ -2183,16 +2183,16 @@ class _AddressesSheet extends StatelessWidget {
                 Expanded(
                   child: _InfoTile(
                     icon: a.label == 'Casa'
-                        ? Icons.home_outlined
+                        ? VvFn.addressHome
                         : a.label == 'Trabalho'
-                            ? Icons.business_outlined
-                            : Icons.location_on_outlined,
+                            ? VvFn.addressWork
+                            : VvFn.location,
                     label: a.label,
                     value: a.fullLine,
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.edit_outlined,
+                  icon: const VvIcon(VvFn.edit,
                       color: Vv2.textSecondary, size: 20),
                   onPressed: () {
                     Navigator.pop(context);
@@ -2206,7 +2206,7 @@ class _AddressesSheet extends StatelessWidget {
                   },
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline,
+                  icon: const VvIcon(VvFn.delete,
                       color: AppColors.error, size: 20),
                   onPressed: () => controller.removeAddress(a),
                 ),
@@ -2223,7 +2223,7 @@ class _AddressesSheet extends StatelessWidget {
                 builder: (_) => AddAddressSheet(controller: controller),
               );
             },
-            icon: const Icon(Icons.add, size: 20),
+            icon: const VvIcon(VvFn.add, size: 20),
             label: const Text('Adicionar endereço'),
           ),
         ],
@@ -2264,13 +2264,13 @@ class _PaymentMethodsSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: _InfoTile(
-                    icon: Icons.credit_card_outlined,
+                    icon: VvFn.card,
                     label: '${card.brand} •••• ${card.lastFour}',
                     value: '${card.holderName} · Válido até ${card.expiry}',
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline,
+                  icon: const VvIcon(VvFn.delete,
                       color: AppColors.error, size: 20),
                   onPressed: () => _confirmRemove(context, card),
                 ),
@@ -2288,7 +2288,7 @@ class _PaymentMethodsSheet extends StatelessWidget {
                   builder: (_) => _AddCardSheet(controller: controller),
                 );
               },
-              icon: const Icon(Icons.add, size: 20),
+              icon: const VvIcon(VvFn.add, size: 20),
               label: const Text('Adicionar cartão'),
             )
           else
@@ -2447,7 +2447,7 @@ class _FaqItemState extends State<_FaqItem> {
                   Expanded(child: Text(widget.q,
                       style: Vv2.t(14, 20, 700,
                           color: _open ? Vv2.primary : Vv2.text))),
-                  Icon(_open ? Icons.expand_less : Icons.expand_more,
+                  VvIcon(_open ? VvFn.collapse : VvFn.expand,
                       color: _open ? Vv2.primary : Vv2.outline),
                 ],
               ),
@@ -2528,21 +2528,21 @@ class _SwitchTile extends StatelessWidget {
 }
 
 class _InfoTile extends StatelessWidget {
-  final IconData icon;
+  final VvFn icon;
   final String label;
   final String value;
   const _InfoTile({required this.icon, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) => VvInfoCard(
-        leading: Icon(icon, color: Vv2.primary, size: 20),
+        leading: VvIcon(icon, color: Vv2.primary, size: 20),
         label: label,
         value: value,
       );
 }
 
 class _HelpTile extends StatelessWidget {
-  final IconData icon;
+  final VvFn icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -2554,10 +2554,10 @@ class _HelpTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => VvInfoCard(
-        leading: Icon(icon, color: Vv2.primary, size: 22),
+        leading: VvIcon(icon, color: Vv2.primary, size: 22),
         label: title,
         value: subtitle,
-        trailing: const Icon(Icons.chevron_right, color: Vv2.outline),
+        trailing: const VvIcon(VvFn.forward, color: Vv2.outline),
         onTap: onTap,
       );
 }

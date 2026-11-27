@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../theme/vv2/vv2_tokens.dart';
+import '../theme/vv2/vv_icons.dart';
 
 /// Cabeçalho em degradê com botão de voltar circular branco e título à
 /// esquerda (padrão das telas do redesign 2.0).
 class VvGradientHeader extends StatelessWidget {
   final String title;
   final VoidCallback onBack;
-  final IconData backIcon;
+  final VvFn backIcon;
   final String backTooltip;
   /// Espaço extra embaixo quando o conteúdo sobe sobre o degradê.
   final double bottom;
@@ -17,7 +18,7 @@ class VvGradientHeader extends StatelessWidget {
     super.key,
     required this.title,
     required this.onBack,
-    this.backIcon = Icons.arrow_back_ios_new_rounded,
+    this.backIcon = VvFn.back,
     this.backTooltip = 'Voltar',
     this.bottom = 20,
     this.trailing,
@@ -41,7 +42,7 @@ class VvGradientHeader extends StatelessWidget {
                   onPressed: onBack,
                   constraints:
                       const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: Icon(backIcon,
+                  icon: VvIcon(backIcon,
                       size: 20, color: Vv2.onPrimaryContainer),
                 ),
               ),
