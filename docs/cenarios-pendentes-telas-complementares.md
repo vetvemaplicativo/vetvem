@@ -22,3 +22,24 @@ Nunca com dados reais.
 
 Validado em 27/11/2026 (Android, 100% e 130%): abertura de todas as folhas,
 textos, botões e o empilhamento de Validade e CVV no cartão.
+
+## Testes de fluxo · 30/11/2026 (Android, emulador, dados fictícios)
+
+Servidor de funções simulado devolvendo sucesso e aplicando o efeito no Firestore do emulador
+(a lógica real das Cloud Functions não mudou no redesign). Verifica que cada botão chama a
+função certa, com os dados certos, e que a tela reage.
+
+| # | Resultado |
+|---|---|
+| 1 | OK: tocar fora não fecha; botão com carregamento; Cancelar desativado durante o envio |
+| 2 | OK: deleteAccount chamado, conta apagada no emulador, volta ao login |
+| 3 | OK: Cancelar mantém o pet; Remover tira da lista |
+| 4 | OK: cartão excluído após confirmação |
+| 5 | OK: endereço excluído direto |
+| 6 | OK: respondToProposal choice=cancel e cancelRelocation chamados; aviso "Consulta cancelada" |
+| 7 | OK: Voltar não confirma; Confirmar envia choice=0; aviso "Consulta confirmada!" |
+| 8 | OK: chooseRelocation com o profissional escolhido; aviso "Pedido enviado!" |
+| 9 | OK: convite aparece; "Agora não" grava adiamento; "Avaliar agora" abre a tela |
+| 10 | OK: aviso sem estrelas; nota e comentário gravados; tela de agradecimento |
+
+Não testados (baixo risco, só exibição): 11, 12, 13 e o fluxo de SMS de "Trazer consultas do site".
