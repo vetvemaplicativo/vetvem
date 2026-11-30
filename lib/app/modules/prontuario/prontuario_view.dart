@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -343,9 +344,7 @@ class ProntuarioView extends StatelessWidget {
       );
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao gerar PDF: $e')),
-        );
+        vvSnack('Erro', 'Não foi possível gerar o PDF: $e', kind: VvSnackKind.error);
       }
     }
   }

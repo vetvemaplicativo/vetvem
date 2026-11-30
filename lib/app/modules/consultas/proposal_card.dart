@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -99,7 +100,7 @@ class _ProposalCardState extends State<ProposalCard> {
     if (!mounted) return;
     setState(() => _busy = false);
     final relocated = err == null && choice == 'none' && proposalRelocated;
-    Get.snackbar(
+    vvSnack(
       err == null ? (relocated ? 'Escolha outro profissional' : okTitle) : 'Não foi possível',
       err ?? (relocated ? 'Veja quem atende no mesmo dia e horário.' : okMsg),
       snackPosition: SnackPosition.TOP,

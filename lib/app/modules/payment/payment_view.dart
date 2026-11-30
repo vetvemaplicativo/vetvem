@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import '../../utils/cpf.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -505,7 +506,7 @@ class _PixView extends GetView<PaymentController> {
 
   void _copy() {
     Clipboard.setData(ClipboardData(text: controller.pixCopyPaste.value));
-    Get.snackbar('Copiado!', 'Código PIX copiado',
+    vvSnack('Copiado!', 'Código PIX copiado',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Vv2.successFg,
         colorText: Colors.white,

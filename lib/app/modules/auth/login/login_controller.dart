@@ -1,3 +1,4 @@
+import '../../../widgets/vv_snack.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -192,7 +193,7 @@ class LoginController extends GetxController {
   }
 
   void _showError(String message) {
-    Get.snackbar(
+    vvSnack(
       'Erro',
       message,
       snackPosition: SnackPosition.BOTTOM,
@@ -206,7 +207,7 @@ class LoginController extends GetxController {
   }
 
   void _showSuccess(String message) {
-    Get.snackbar(
+    vvSnack(
       'Pronto!',
       message,
       snackPosition: SnackPosition.TOP,

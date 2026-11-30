@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -62,7 +63,7 @@ class RelocationCard extends StatefulWidget {
 class _RelocationCardState extends State<RelocationCard> {
   bool _busy = false;
 
-  void _toast(bool ok, String title, String msg) => Get.snackbar(
+  void _toast(bool ok, String title, String msg) => vvSnack(
         title,
         msg,
         snackPosition: SnackPosition.TOP,

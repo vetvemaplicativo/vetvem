@@ -1,3 +1,4 @@
+import '../../../widgets/vv_snack.dart';
 import '../../../utils/cpf.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -282,7 +283,7 @@ class RegisterController extends GetxController {
   // ── Helpers ──────────────────────────────────────────────────────
 
   void _showError(String message) {
-    Get.snackbar(
+    vvSnack(
       'Erro',
       message,
       snackPosition: SnackPosition.BOTTOM,

@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -305,7 +306,7 @@ class ProfileController extends GetxController {
       final base64Str = 'data:image/jpeg;base64,${base64Encode(bytes)}';
       await _firestore.collection('users').doc(uid).update({'photoBase64': base64Str});
       userPhotoUrl.value = base64Str;
-      Get.snackbar('Foto atualizada', 'Sua foto de perfil foi salva.',
+      vvSnack('Foto atualizada', 'Sua foto de perfil foi salva.',
           snackPosition: SnackPosition.TOP,
           backgroundColor: const Color(0xFF22C55E),
           colorText: const Color(0xFFFFFFFF),
@@ -313,7 +314,7 @@ class ProfileController extends GetxController {
           borderRadius: 12,
           duration: const Duration(seconds: 3));
     } catch (_) {
-      Get.snackbar('Erro', 'Não foi possível salvar a foto.',
+      vvSnack('Erro', 'Não foi possível salvar a foto.',
           snackPosition: SnackPosition.TOP,
           backgroundColor: const Color(0xFFEF4444),
           colorText: const Color(0xFFFFFFFF),
@@ -412,7 +413,7 @@ class ProfileController extends GetxController {
       return true;
     }
     if (savedCards.length >= maxCards) {
-      Get.snackbar('Limite de cartões',
+      vvSnack('Limite de cartões',
           'Você pode salvar até $maxCards cartões. Exclua um para adicionar outro.',
           snackPosition: SnackPosition.TOP);
       return false;
@@ -686,7 +687,7 @@ class ProfileController extends GetxController {
       Get.offAllNamed(Routes.login);
       return true;
     } catch (e) {
-      Get.snackbar(
+      vvSnack(
         'Erro ao encerrar conta',
         e.toString().replaceFirst('Exception: ', ''),
         snackPosition: SnackPosition.TOP,

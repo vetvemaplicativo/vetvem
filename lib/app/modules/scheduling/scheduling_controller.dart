@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -305,7 +306,7 @@ class SchedulingController extends GetxController {
 
   void selectTime(String time) {
     if (bookedTimes.contains(time)) {
-      Get.snackbar(
+      vvSnack(
         'Horário indisponível',
         'Este horário já está reservado. Escolha outro.',
         snackPosition: SnackPosition.TOP,
@@ -313,7 +314,7 @@ class SchedulingController extends GetxController {
       return;
     }
     if (_isPastOrTooSoon(time)) {
-      Get.snackbar(
+      vvSnack(
         'Horário indisponível',
         'Esse horário é muito próximo ou já passou. Escolha outro.',
         snackPosition: SnackPosition.TOP,
@@ -341,14 +342,14 @@ class SchedulingController extends GetxController {
 
   Future<void> confirmScheduling({bool confirmed = false}) async {
     if (selectedServices.isEmpty) {
-      Get.snackbar('Atenção', 'Selecione ao menos um serviço',
+      vvSnack('Atenção', 'Selecione ao menos um serviço',
           snackPosition: SnackPosition.TOP);
       return;
     }
     // Exige ao menos um animal CADASTRADO (o veterinário precisa de nome,
     // espécie e idade). Animais sem cadastro só se somam aos marcados.
     if (selectedPetIndexes.isEmpty) {
-      Get.snackbar(
+      vvSnack(
           'Atenção',
           Get.find<ProfileController>().pets.isEmpty
               ? 'Cadastre ao menos um animal no seu Perfil para agendar'
@@ -357,17 +358,17 @@ class SchedulingController extends GetxController {
       return;
     }
     if (selectedDate.value == null) {
-      Get.snackbar('Atenção', 'Selecione uma data',
+      vvSnack('Atenção', 'Selecione uma data',
           snackPosition: SnackPosition.TOP);
       return;
     }
     if (selectedTime.value == null) {
-      Get.snackbar('Atenção', 'Selecione um horário',
+      vvSnack('Atenção', 'Selecione um horário',
           snackPosition: SnackPosition.TOP);
       return;
     }
     if (selectedAddress.value == null) {
-      Get.snackbar('Atenção', 'Selecione o endereço para atendimento',
+      vvSnack('Atenção', 'Selecione o endereço para atendimento',
           snackPosition: SnackPosition.TOP);
       return;
     }
@@ -377,12 +378,12 @@ class SchedulingController extends GetxController {
       if (travelQuote.value.state == 'idle') await refreshTravelQuote();
       final q = travelQuote.value;
       if (q.isLoading) {
-        Get.snackbar('Calculando o deslocamento', 'Aguarde um instante e toque em continuar de novo.',
+        vvSnack('Calculando o deslocamento', 'Aguarde um instante e toque em continuar de novo.',
             snackPosition: SnackPosition.TOP);
         return;
       }
       if (!q.isOk) {
-        Get.snackbar('Deslocamento', q.message.isEmpty ? 'Não foi possível calcular o deslocamento.' : q.message,
+        vvSnack('Deslocamento', q.message.isEmpty ? 'Não foi possível calcular o deslocamento.' : q.message,
             snackPosition: SnackPosition.TOP);
         return;
       }
@@ -555,7 +556,7 @@ class SchedulingController extends GetxController {
         if (multi) 'petCount': count,
       });
     } catch (_) {
-      Get.snackbar('Erro', 'Não foi possível realizar o agendamento. Tente novamente.',
+      vvSnack('Erro', 'Não foi possível realizar o agendamento. Tente novamente.',
           snackPosition: SnackPosition.TOP);
     } finally {
       isLoading.value = false;

@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import '../home/region_picker_sheet.dart';
 import 'dart:convert';
 import '../../services/analytics_service.dart';
@@ -732,7 +733,7 @@ class _EmptyStateState extends State<_EmptyState> {
     final contact = user?.email ?? '';
     if (user == null || contact.length < 5 || !_hasRegion) {
       // Visitante sem e-mail: o WhatsApp continua disponível.
-      Get.snackbar('Entre na sua conta',
+      vvSnack('Entre na sua conta',
           'Precisamos do seu e-mail para avisar quando chegarmos aí.',
           snackPosition: SnackPosition.BOTTOM);
       return;
@@ -749,7 +750,7 @@ class _EmptyStateState extends State<_EmptyState> {
       Get.find<AnalyticsService>().logRegionAction('waitlist', _c.tutorUf, _c.tutorCity);
       if (mounted) setState(() => _joined = true);
     } catch (_) {
-      Get.snackbar('Não foi possível enviar', 'Tente novamente em instantes.',
+      vvSnack('Não foi possível enviar', 'Tente novamente em instantes.',
           snackPosition: SnackPosition.BOTTOM);
     } finally {
       if (mounted) setState(() => _joining = false);

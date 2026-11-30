@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -281,7 +282,7 @@ class VetsController extends GetxController {
 
   void toggleAreaFilter() {
     if (tutorAddressLabel.value.isEmpty) {
-      Get.snackbar(
+      vvSnack(
         'Cadastre um endereço',
         'Adicione um endereço no seu perfil para ver só '
             'quem atende na sua região.',

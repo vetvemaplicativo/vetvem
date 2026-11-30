@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -198,7 +199,7 @@ class PaymentController extends GetxController {
       _startPixTimer();
       _listenPixStatus();
     } catch (e) {
-      Get.snackbar('Erro PIX', e.toString().replaceFirst('Exception: ', ''),
+      vvSnack('Erro PIX', e.toString().replaceFirst('Exception: ', ''),
           snackPosition: SnackPosition.TOP,
           duration: const Duration(seconds: 6));
       status.value = PaymentStatus.selecting;
@@ -333,12 +334,12 @@ class PaymentController extends GetxController {
         status.value = PaymentStatus.approved;
       } else {
         status.value = PaymentStatus.rejected;
-        Get.snackbar('Pagamento recusado', _rejectionMessage(statusDetail),
+        vvSnack('Pagamento recusado', _rejectionMessage(statusDetail),
             snackPosition: SnackPosition.TOP,
             duration: const Duration(seconds: 6));
       }
     } catch (e) {
-      Get.snackbar('Cartão recusado',
+      vvSnack('Cartão recusado',
           e.toString().replaceFirst('Exception: ', ''),
           snackPosition: SnackPosition.TOP);
       status.value = PaymentStatus.rejected;
@@ -475,13 +476,13 @@ class PaymentController extends GetxController {
         status.value = PaymentStatus.approved;
       } else {
         status.value = PaymentStatus.rejected;
-        Get.snackbar('Pagamento recusado',
+        vvSnack('Pagamento recusado',
             _rejectionMessage(result['statusDetail'] as String? ?? ''),
             snackPosition: SnackPosition.TOP,
             duration: const Duration(seconds: 6));
       }
     } catch (e) {
-      Get.snackbar('Cartão recusado',
+      vvSnack('Cartão recusado',
           e.toString().replaceFirst('Exception: ', ''),
           snackPosition: SnackPosition.TOP);
       status.value = PaymentStatus.rejected;

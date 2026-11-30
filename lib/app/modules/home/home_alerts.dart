@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../theme/vv2/vv_icons.dart';
@@ -142,7 +143,7 @@ class _RelocationAlertState extends State<_RelocationAlert> {
     final err = await cancelRelocation(item.id);
     if (!mounted) return;
     setState(() => _busy = false);
-    Get.snackbar(
+    vvSnack(
       err == null ? 'Consulta cancelada' : 'Não foi possível',
       err ?? 'O valor será estornado automaticamente.',
       snackPosition: SnackPosition.TOP,
@@ -261,7 +262,7 @@ class _ProposalAlertState extends State<_ProposalAlert> {
     if (!mounted) return;
     setState(() => _busy = false);
     final relocated = err == null && choice == 'none' && proposalRelocated;
-    Get.snackbar(
+    vvSnack(
       err == null
           ? (relocated ? 'Escolha outro profissional' : okTitle)
           : 'Não foi possível',
