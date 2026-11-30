@@ -23,69 +23,155 @@ void vvSnack(
   double? borderRadius,
 }) {
   final k = kind ?? _inferKind(title, message, backgroundColor);
-  final ctx = Get.context;
-  final insets = ctx == null ? 0.0 : MediaQuery.viewInsetsOf(ctx).bottom;
-  final safe = ctx == null ? 0.0 : MediaQuery.paddingOf(ctx).bottom;
-  // Acima do teclado quando aberto; senão acima da barra de navegação fixa.
-  final bottom = insets > 0 ? insets + 12 : safe + Vv2.navMin + 24;
-
-  final (bg, fg, iconBg, iconData) = switch (k) {
-    VvSnackKind.success => (
-      const Color(0xFFE3F0E2),
-      Vv2.successFg,
-      Vv2.successFg,
-      Icons.check_rounded,
-    ),
-    VvSnackKind.error => (
-      const Color(0xFFF8E1E1),
-      const Color(0xFF7A1F1F),
-      const Color(0xFF7A1F1F),
-      Icons.close_rounded,
-    ),
-    VvSnackKind.attention => (
-      const Color(0xFFFFF0CC),
-      const Color(0xFF5A3A00),
-      const Color(0xFF5A3A00),
-      Icons.priority_high_rounded,
-    ),
-  };
-
-  if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
-  Get.showSnackbar(
-    GetSnackBar(
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: bg,
-      borderRadius: Vv2.rCard,
-      margin: EdgeInsets.fromLTRB(Vv2.gutter, 0, Vv2.gutter, bottom),
-      padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
+  final overlay = Get.key.currentState?.overlay;
+  if (overlay == null) return;
+  _current?.remove();
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => _VvSnackHost(
+      kind: k,
+      title: title,
+      message: message,
       duration: duration ?? const Duration(seconds: 3),
-      isDismissible: true,
-      dismissDirection: DismissDirection.horizontal,
-      boxShadows: Vv2.cardShadow,
-      icon: Padding(
-        padding: const EdgeInsets.only(left: 6),
-        child: Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-          child: Icon(iconData, size: 17, color: Colors.white),
-        ),
-      ),
-      titleText: title.isEmpty
-          ? null
-          : ExcludeSemantics(
-              child: Text(title, style: Vv2.t(15, 20, 700, color: fg)),
-            ),
-      // Anúncio único ao leitor de tela: título + mensagem numa região viva.
-      messageText: Semantics(
-        liveRegion: true,
-        label: title.isEmpty ? message : '$title. $message',
-        child: ExcludeSemantics(
-          child: Text(message, style: Vv2.t(13.5, 19, 500, color: fg)),
-        ),
-      ),
+      onDone: () {
+        if (_current == entry) _current = null;
+        if (entry.mounted) entry.remove();
+      },
     ),
   );
+  _current = entry;
+  overlay.insert(entry);
+}
+
+OverlayEntry? _current;
+
+class _VvSnackHost extends StatefulWidget {
+  final VvSnackKind kind;
+  final String title, message;
+  final Duration duration;
+  final VoidCallback onDone;
+  const _VvSnackHost(
+      {required this.kind,
+      required this.title,
+      required this.message,
+      required this.duration,
+      required this.onDone});
+  @override
+  State<_VvSnackHost> createState() => _VvSnackHostState();
+}
+
+class _VvSnackHostState extends State<_VvSnackHost>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 220));
+  bool _closing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _c.forward();
+    Future.delayed(widget.duration, _close);
+  }
+
+  Future<void> _close() async {
+    if (_closing || !mounted) return;
+    _closing = true;
+    await _c.reverse();
+    widget.onDone();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final insets = mq.viewInsets.bottom;
+    // Acima do teclado quando aberto; senão acima da barra de navegação fixa.
+    final bottom = insets > 0 ? insets + 12 : mq.padding.bottom + Vv2.navMin + 24;
+    final (bg, fg, iconData) = switch (widget.kind) {
+      VvSnackKind.success => (
+          const Color(0xFFE3F0E2),
+          Vv2.successFg,
+          Icons.check_rounded
+        ),
+      VvSnackKind.error => (
+          const Color(0xFFF8E1E1),
+          const Color(0xFF7A1F1F),
+          Icons.close_rounded
+        ),
+      VvSnackKind.attention => (
+          const Color(0xFFFFF0CC),
+          const Color(0xFF5A3A00),
+          Icons.priority_high_rounded
+        ),
+    };
+    final label =
+        widget.title.isEmpty ? widget.message : '${widget.title}. ${widget.message}';
+    return Positioned(
+      left: Vv2.gutter,
+      right: Vv2.gutter,
+      bottom: bottom,
+      child: FadeTransition(
+        opacity: _c,
+        child: SlideTransition(
+          position: Tween(begin: const Offset(0, 0.3), end: Offset.zero)
+              .animate(CurvedAnimation(parent: _c, curve: Curves.easeOut)),
+          child: Dismissible(
+            key: const ValueKey('vv_snack'),
+            direction: DismissDirection.horizontal,
+            onDismissed: (_) => widget.onDone(),
+            child: Semantics(
+              liveRegion: true,
+              label: label,
+              excludeSemantics: true,
+              child: Material(
+                color: bg,
+                elevation: 0,
+                borderRadius: BorderRadius.circular(Vv2.rCard),
+                shadowColor: Colors.black26,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(Vv2.rCard),
+                  onTap: _close,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 28,
+                          height: 28,
+                          decoration:
+                              BoxDecoration(color: fg, shape: BoxShape.circle),
+                          child: Icon(iconData, size: 18, color: Colors.white),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (widget.title.isNotEmpty)
+                                Text(widget.title,
+                                    style: Vv2.t(15, 20, 700, color: fg)),
+                              Text(widget.message,
+                                  style: Vv2.t(13.5, 19, 500, color: fg)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 VvSnackKind _inferKind(String title, String message, Color? bg) {
