@@ -3,7 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../theme/vv2/vv_icons.dart';
+import '../../widgets/auth_widgets.dart';
 import '../../utils/input_formatters.dart';
 
 /// Gate do login: o celular (WhatsApp) é obrigatório. Cadastro por e-mail já pede;
@@ -21,13 +23,18 @@ class PhoneGate extends StatefulWidget {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return false;
     try {
-      final doc =
-          await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
       if (_valid(doc.data()?['phone'])) return true;
     } catch (_) {
       return true; // sem rede: não bloqueia; o gate roda de novo no próximo acesso
     }
-    return await Get.to<bool>(() => const PhoneGate(), fullscreenDialog: true) ??
+    return await Get.to<bool>(
+          () => const PhoneGate(),
+          fullscreenDialog: true,
+        ) ??
         false;
   }
 
@@ -56,16 +63,16 @@ class _PhoneGateState extends State<PhoneGate> {
       _error = null;
     });
     try {
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .set({'phone': _ctrl.text.trim()}, SetOptions(merge: true));
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'phone': _ctrl.text.trim(),
+      }, SetOptions(merge: true));
       Get.back(result: true);
     } catch (_) {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = 'Não foi possível salvar. Verifique a internet e tente novamente.';
+          _error =
+              'Não foi possível salvar. Verifique a internet e tente novamente.';
         });
       }
     }
@@ -76,25 +83,46 @@ class _PhoneGateState extends State<PhoneGate> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Vv2Pastel.cream,
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            padding: const EdgeInsets.fromLTRB(
+              Vv2.gutter,
+              48,
+              Vv2.gutter,
+              Vv2.gutter,
+            ),
             child: Form(
               key: _form,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.phone_iphone_rounded,
-                      size: 48, color: AppColors.primary),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: const BoxDecoration(
+                      color: Vv2.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const VvIcon(
+                      VvFn.phone,
+                      size: 28,
+                      color: Vv2.primary,
+                    ),
+                  ),
                   const SizedBox(height: 20),
-                  const Text('Qual é o seu celular?',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Qual é o seu celular?',
+                      style: Vv2.t(26, 32, 700),
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Usamos seu número (WhatsApp) para avisar sobre o agendamento '
                     'e falar com você se algo mudar na consulta.',
-                    style: TextStyle(fontSize: 15, height: 1.5),
+                    style: Vv2.t(15, 22, 400, color: Vv2.textSecondary),
                   ),
                   const SizedBox(height: 24),
                   TextFormField(
@@ -102,7 +130,9 @@ class _PhoneGateState extends State<PhoneGate> {
                     keyboardType: TextInputType.phone,
                     inputFormatters: [PhoneInputFormatter()],
                     autofocus: true,
-                    decoration: const InputDecoration(hintText: 'Celular (WhatsApp)'),
+                    decoration: const InputDecoration(
+                      hintText: 'Celular (WhatsApp)',
+                    ),
                     validator: (v) {
                       final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
                       if (d.isEmpty) return 'Informe seu celular';
@@ -112,15 +142,17 @@ class _PhoneGateState extends State<PhoneGate> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
-                    Text(_error!, style: const TextStyle(color: Colors.red)),
+                    Text(
+                      _error!,
+                      style: Vv2.t(14, 20, 600, color: const Color(0xFF9B2C2C)),
+                    ),
                   ],
                   const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _saving ? null : _save,
-                      child: Text(_saving ? 'Salvando…' : 'Continuar'),
-                    ),
+                  VvPillButton(
+                    label: 'Continuar',
+                    arrow: true,
+                    loading: _saving,
+                    onTap: _saving ? null : _save,
                   ),
                   const SizedBox(height: 8),
                   Center(

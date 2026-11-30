@@ -114,7 +114,11 @@ class _VetDetailBody extends GetView<VetsController> {
     final url = vet.imageUrl;
     ImageProvider? image;
     if (photo.isNotEmpty) {
-      image = MemoryImage(base64Decode(photo.split(',').last));
+      try {
+        image = MemoryImage(base64Decode(photo.split(',').last));
+      } catch (_) {
+        image = null;
+      }
     } else if (url.isNotEmpty) {
       image = NetworkImage(url);
     }
@@ -174,97 +178,76 @@ class _VetDetailBody extends GetView<VetsController> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Container(
-                  width: 96,
-                  height: 96,
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Vv2.surface.withValues(alpha: 0.6),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Container(
+                if (image == null) ...[
+                  const _AvatarFallback(),
+                  const SizedBox(height: 8),
+                ],
+                _PhotoWithCard(
+                  image: image,
+                  card: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(Vv2.gutter),
                     decoration: BoxDecoration(
-                      color: Vv2.pressedSurface,
-                      shape: BoxShape.circle,
-                      image: image != null
-                          ? DecorationImage(image: image, fit: BoxFit.cover)
-                          : null,
+                      color: Vv2.surface,
+                      borderRadius: BorderRadius.circular(Vv2.rOverlay + 8),
+                      boxShadow: Vv2.cardShadow,
                     ),
-                    child: image == null
-                        ? const Center(
-                            child: VvIcon(
-                              VvFn.userFallback,
-                              size: 44,
-                              color: Vv2.onBrand,
+                    child: Column(
+                      children: [
+                        Text(
+                          vet.name,
+                          textAlign: TextAlign.center,
+                          style: Vv2.t(26, 32, 700),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${vet.crmv} · ${vet.specialty}',
+                          textAlign: TextAlign.center,
+                          style: Vv2.bodyMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        // Avaliação — calculada em tempo real das reviews carregadas
+                        Obx(() {
+                          final reviews = controller.vetReviews;
+                          final count = reviews.length;
+                          final avg = count > 0
+                              ? reviews
+                                        .map((r) => (r['rating'] as int))
+                                        .reduce((a, b) => a + b) /
+                                    count
+                              : 0.0;
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
                             ),
-                          )
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(Vv2.gutter),
-                  decoration: BoxDecoration(
-                    color: Vv2.surface,
-                    borderRadius: BorderRadius.circular(Vv2.rOverlay + 8),
-                    boxShadow: Vv2.cardShadow,
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        vet.name,
-                        textAlign: TextAlign.center,
-                        style: Vv2.t(26, 32, 700),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${vet.crmv} · ${vet.specialty}',
-                        textAlign: TextAlign.center,
-                        style: Vv2.bodyMedium,
-                      ),
-                      const SizedBox(height: 12),
-                      // Avaliação — calculada em tempo real das reviews carregadas
-                      Obx(() {
-                        final reviews = controller.vetReviews;
-                        final count = reviews.length;
-                        final avg = count > 0
-                            ? reviews
-                                      .map((r) => (r['rating'] as int))
-                                      .reduce((a, b) => a + b) /
-                                  count
-                            : 0.0;
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFEBC2),
-                            borderRadius: BorderRadius.circular(Vv2.rPill),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const VvIcon(
-                                VvFn.ratingFilled,
-                                size: 20,
-                                color: _kStar,
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  count == 0
-                                      ? 'Sem avaliações'
-                                      : '${avg.toStringAsFixed(1)} ($count ${count == 1 ? 'avaliação' : 'avaliações'})',
-                                  style: Vv2.t(15, 20, 700),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFEBC2),
+                              borderRadius: BorderRadius.circular(Vv2.rPill),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const VvIcon(
+                                  VvFn.ratingFilled,
+                                  size: 20,
+                                  color: _kStar,
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                    ],
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    count == 0
+                                        ? 'Sem avaliações'
+                                        : '${avg.toStringAsFixed(1)} ($count ${count == 1 ? 'avaliação' : 'avaliações'})',
+                                    style: Vv2.t(15, 20, 700),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -698,6 +681,100 @@ class _Section extends StatelessWidget {
           child,
         ],
       ),
+    );
+  }
+}
+
+/// Ícone genérico quando o profissional não tem foto (cabeçalho compacto).
+class _AvatarFallback extends StatelessWidget {
+  const _AvatarFallback();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 96,
+    height: 96,
+    padding: const EdgeInsets.all(8),
+    decoration: BoxDecoration(
+      color: Vv2.surface.withValues(alpha: 0.6),
+      shape: BoxShape.circle,
+    ),
+    child: const DecoratedBox(
+      decoration: BoxDecoration(
+        color: Vv2.pressedSurface,
+        shape: BoxShape.circle,
+      ),
+      child: Center(
+        child: VvIcon(VvFn.userFallback, size: 44, color: Vv2.onBrand),
+      ),
+    ),
+  );
+}
+
+/// Foto grande do profissional com o cartão do nome logo abaixo.
+/// Cantos de cima arredondados; a base da foto é reta e fica por trás do
+/// topo do cartão. Sem foto, ou se a foto falhar, volta ao ícone compacto.
+class _PhotoWithCard extends StatefulWidget {
+  final ImageProvider? image;
+  final Widget card;
+  const _PhotoWithCard({required this.image, required this.card});
+
+  @override
+  State<_PhotoWithCard> createState() => _PhotoWithCardState();
+}
+
+class _PhotoWithCardState extends State<_PhotoWithCard> {
+  bool _failed = false;
+  static const _overlap = 20.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = widget.image;
+    if (image == null) return widget.card;
+    if (_failed) {
+      return Column(
+        children: [
+          const _AvatarFallback(),
+          const SizedBox(height: 8),
+          widget.card,
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, c) {
+        final h = c.maxWidth * 231 / 358;
+        return Stack(
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(Vv2.rOverlay + 8),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: h,
+                child: ColoredBox(
+                  color: Vv2.pressedSurface,
+                  child: Image(
+                    image: image,
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, -0.4),
+                    semanticLabel: 'Foto do profissional',
+                    errorBuilder: (_, _, _) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted && !_failed) setState(() => _failed = true);
+                      });
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(top: h - _overlap),
+              child: widget.card,
+            ),
+          ],
+        );
+      },
     );
   }
 }

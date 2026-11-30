@@ -22,8 +22,6 @@ import '../modules/rating/rating_binding.dart';
 import '../modules/rating/rating_view.dart';
 import '../modules/consultas/consulta_detail_view.dart';
 import '../modules/prontuario/prontuario_view.dart';
-import '../modules/service_area/service_area_binding.dart';
-import '../modules/service_area/service_area_view.dart';
 import 'app_routes.dart';
 
 class AppPages {
@@ -92,11 +90,6 @@ class AppPages {
     GetPage(
       name: Routes.prontuario,
       page: () => const ProntuarioView(),
-    ),
-    GetPage(
-      name: Routes.serviceArea,
-      page: () => const ServiceAreaView(),
-      binding: ServiceAreaBinding(),
     ),
   ];
 }

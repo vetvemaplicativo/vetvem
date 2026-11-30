@@ -7,17 +7,21 @@ import '../theme/vv2/vv_icons.dart';
 /// esquerda (padrão das telas do redesign 2.0).
 class VvGradientHeader extends StatelessWidget {
   final String title;
-  final VoidCallback onBack;
+
+  /// Sem [onBack], o botão de voltar não aparece (telas obrigatórias).
+  final VoidCallback? onBack;
   final VvFn backIcon;
   final String backTooltip;
+
   /// Espaço extra embaixo quando o conteúdo sobe sobre o degradê.
   final double bottom;
+
   /// Ação opcional à direita (ex.: PDF).
   final Widget? trailing;
   const VvGradientHeader({
     super.key,
     required this.title,
-    required this.onBack,
+    this.onBack,
     this.backIcon = VvFn.back,
     this.backTooltip = 'Voltar',
     this.bottom = 20,
@@ -34,19 +38,26 @@ class VvGradientHeader extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(Vv2.gutter, 12, Vv2.gutter, bottom),
           child: Row(
             children: [
-              Material(
-                color: Vv2.surface,
-                shape: const CircleBorder(),
-                child: IconButton(
-                  tooltip: backTooltip,
-                  onPressed: onBack,
-                  constraints:
-                      const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: VvIcon(backIcon,
-                      size: 20, color: Vv2.onPrimaryContainer),
+              if (onBack != null) ...[
+                Material(
+                  color: Vv2.surface,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: backTooltip,
+                    onPressed: onBack,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    icon: VvIcon(
+                      backIcon,
+                      size: 20,
+                      color: Vv2.onPrimaryContainer,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
+                const SizedBox(width: 14),
+              ],
               Expanded(
                 child: Semantics(
                   header: true,

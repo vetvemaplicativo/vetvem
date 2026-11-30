@@ -12,5 +12,4 @@ abstract class Routes {
   static const rating         = '/rating';
   static const consultaDetail  = '/consulta-detail';
   static const prontuario      = '/prontuario';
-  static const serviceArea     = '/service-area';
 }

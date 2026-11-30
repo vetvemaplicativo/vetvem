@@ -10,12 +10,16 @@ class VvSheet extends StatelessWidget {
   final String? subtitle;
   final List<Widget> children;
   final List<Widget> actions;
+
+  /// Ícone opcional à esquerda do título.
+  final Widget? leading;
   const VvSheet({
     super.key,
     required this.title,
     this.subtitle,
     this.children = const [],
     this.actions = const [],
+    this.leading,
   });
 
   @override
@@ -25,15 +29,18 @@ class VvSheet extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: mq.size.height * 0.92),
       decoration: const BoxDecoration(
         color: Vv2.surface,
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(Vv2.rOverlay)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Vv2.rOverlay)),
       ),
       padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
-              Vv2.gutter, 10, Vv2.gutter, Vv2.gutter),
+            Vv2.gutter,
+            10,
+            Vv2.gutter,
+            Vv2.gutter,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,14 +56,23 @@ class VvSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              Semantics(
-                header: true,
-                child: Text(title, style: Vv2.t(22, 28, 700)),
+              Row(
+                children: [
+                  if (leading != null) ...[leading!, const SizedBox(width: 12)],
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(title, style: Vv2.t(22, 28, 700)),
+                    ),
+                  ),
+                ],
               ),
               if (subtitle != null && subtitle!.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(subtitle!,
-                    style: Vv2.t(14, 20, 400, color: Vv2.textSecondary)),
+                Text(
+                  subtitle!,
+                  style: Vv2.t(14, 20, 400, color: Vv2.textSecondary),
+                ),
               ],
               const SizedBox(height: 16),
               ..._gap(children, 8),
@@ -72,22 +88,24 @@ class VvSheet extends StatelessWidget {
   }
 
   static List<Widget> _gap(List<Widget> ws, double g) => [
-        for (var i = 0; i < ws.length; i++) ...[
-          if (i > 0) SizedBox(height: g),
-          ws[i],
-        ]
-      ];
+    for (var i = 0; i < ws.length; i++) ...[
+      if (i > 0) SizedBox(height: g),
+      ws[i],
+    ],
+  ];
 }
 
 /// Abre uma [VvSheet] com fundo transparente (os cantos ficam visíveis).
-Future<T?> showVvSheet<T>(BuildContext context, Widget Function(BuildContext) builder) =>
-    showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      useSafeArea: true,
-      builder: builder,
-    );
+Future<T?> showVvSheet<T>(
+  BuildContext context,
+  Widget Function(BuildContext) builder,
+) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: Colors.transparent,
+  useSafeArea: true,
+  builder: builder,
+);
 
 /// Cartão creme de informação/opção: rótulo em negrito e valor abaixo.
 class VvInfoCard extends StatelessWidget {
@@ -131,14 +149,21 @@ class VvInfoCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(label,
-                          style: Vv2.t(14, 20, 700,
-                              color: labelColor ?? Vv2.text)),
+                      Text(
+                        label,
+                        style: Vv2.t(
+                          14,
+                          20,
+                          700,
+                          color: labelColor ?? Vv2.text,
+                        ),
+                      ),
                       if (value != null && value!.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(value!,
-                            style: Vv2.t(12, 18, 400,
-                                color: Vv2.textSecondary)),
+                        Text(
+                          value!,
+                          style: Vv2.t(12, 18, 400, color: Vv2.textSecondary),
+                        ),
                       ],
                     ],
                   ),

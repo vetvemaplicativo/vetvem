@@ -16,6 +16,8 @@ import '../../widgets/guest_widgets.dart';
 import '../../theme/vv2/vv2_tokens.dart';
 import '../../theme/vv2/vv_icons.dart';
 import 'home_nav_v2.dart';
+import '../../widgets/vv_sheet.dart';
+import '../../widgets/auth_widgets.dart';
 import '../../theme/vv2/status_bar_shield.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -444,78 +446,40 @@ class _HomeTab extends GetView<HomeController> {
   }
 
   void _showCategoryModal(BuildContext context, SpecialtyDef cat) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    showVvSheet(
+      context,
+      (sheetCtx) => VvSheet(
+        title: cat.label,
+        leading: Container(
+          width: 48,
+          height: 48,
+          decoration: const BoxDecoration(
+            color: Vv2.primaryContainer,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: VvIcon.specialty(
+            resolveSpecialtyIcon(cat.icon),
+            size: 24,
+            color: Vv2.onBrand,
+          ),
         ),
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE5E7EB),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    resolveSpecialtyIcon(cat.icon),
-                    color: AppColors.primary,
-                    size: 26,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Text(
-                  cat.label,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
-                    fontFamily: 'Poppins',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              cat.description,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textMedium,
-                height: 1.65,
-                fontFamily: 'Poppins',
-              ),
-            ),
-            const SizedBox(height: 28),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pop(context);
-                _goToVetsWithCategory(cat.specialty);
-              },
-              icon: const VvIcon(VvFn.search, size: 18, color: Colors.white),
-              label: Text('Buscar profissionais de ${cat.label}'),
-            ),
-          ],
-        ),
+        actions: [
+          VvPillButton(
+            label: 'Buscar profissionais de ${cat.label}',
+            arrow: true,
+            onTap: () {
+              Navigator.pop(sheetCtx);
+              _goToVetsWithCategory(cat.specialty);
+            },
+          ),
+        ],
+        children: [
+          Text(
+            cat.description,
+            style: Vv2.t(15, 22, 400, color: Vv2.textSecondary),
+          ),
+        ],
       ),
     );
   }
@@ -543,9 +507,12 @@ class _HomeTab extends GetView<HomeController> {
               TextButton(
                 onPressed: () => Get.find<HomeController>().changeTab(2),
                 style: TextButton.styleFrom(
-                    minimumSize: const Size(48, Vv2.tapMin)),
-                child: Text('Ver todos',
-                    style: Vv2.t(14, 20, 700, color: Vv2.primary)),
+                  minimumSize: const Size(48, Vv2.tapMin),
+                ),
+                child: Text(
+                  'Ver todos',
+                  style: Vv2.t(14, 20, 700, color: Vv2.primary),
+                ),
               ),
             ],
           ),
@@ -725,7 +692,8 @@ class _AppointmentCard extends StatelessWidget {
                     image: hasPhoto
                         ? DecorationImage(
                             image: MemoryImage(
-                                base64Decode(photo.split(',').last)),
+                              base64Decode(photo.split(',').last),
+                            ),
                             fit: BoxFit.cover,
                           )
                         : null,
@@ -733,8 +701,11 @@ class _AppointmentCard extends StatelessWidget {
                   alignment: Alignment.center,
                   child: hasPhoto
                       ? null
-                      : const Icon(Icons.calendar_month_outlined,
-                          size: 26, color: Vv2.onPrimaryContainer),
+                      : const Icon(
+                          Icons.calendar_month_outlined,
+                          size: 26,
+                          color: Vv2.onPrimaryContainer,
+                        ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -743,24 +714,33 @@ class _AppointmentCard extends StatelessWidget {
                     children: [
                       Text(appointment.vetName, style: Vv2.t(17, 24, 700)),
                       const SizedBox(height: 2),
-                      Text(pet.isNotEmpty ? '$pet · $when' : when,
-                          style:
-                              Vv2.t(14, 20, 400, color: Vv2.textSecondary)),
+                      Text(
+                        pet.isNotEmpty ? '$pet · $when' : when,
+                        style: Vv2.t(14, 20, 400, color: Vv2.textSecondary),
+                      ),
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 4),
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: confirmed
                               ? Vv2.successBg
                               : const Color(0xFFFFF1CC),
                           borderRadius: BorderRadius.circular(Vv2.rPill),
                         ),
-                        child: Text(appointment.statusLabel,
-                            style: Vv2.t(13, 18, 600,
-                                color: confirmed
-                                    ? Vv2.successFg
-                                    : const Color(0xFF6B4A06))),
+                        child: Text(
+                          appointment.statusLabel,
+                          style: Vv2.t(
+                            13,
+                            18,
+                            600,
+                            color: confirmed
+                                ? Vv2.successFg
+                                : const Color(0xFF6B4A06),
+                          ),
+                        ),
                       ),
                     ],
                   ),

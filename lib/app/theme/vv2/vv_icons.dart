@@ -81,6 +81,9 @@ enum VvFn {
   attachment,
   addendum,
   pdf,
+  // Avisos globais
+  offline,
+  appUpdate,
 }
 
 class _Src {
@@ -129,6 +132,8 @@ final Map<VvFn, _Src> _map = {
   VvFn.add: _png('plus'),
   VvFn.increase: _duo('plus_circle'),
   VvFn.decrease: _duo('minus_circle'),
+  VvFn.offline: _duo('wifi_slash'),
+  VvFn.appUpdate: _duo('arrow_circle_up'),
   VvFn.edit: _duo('pencil_simple'),
   VvFn.delete: _duo('trash'),
   VvFn.camera: _duo('camera'),
