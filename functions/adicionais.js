@@ -10,8 +10,8 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const admin = require("firebase-admin");
 const { MP_SECRET, MP_SECRET_V2 } = require("./mp_accounts");
 const core = require("./adicionais_core");
+const { RESEND_SECRET, sendAdminSummary } = require("./admin_summary");
 
-const ADMIN_EMAIL = "ronalddesouzabr@gmail.com"; // mesma conta que recebe o resumo dos repasses
 
 async function authUid(req, res) {
   const h = req.headers.authorization || "";
@@ -49,22 +49,20 @@ exports.extraCharge = onRequest(OPTS, handler((a) => core.createCharge(a)));
 exports.extraCancel = onRequest(OPTS, handler((a) => core.cancelExtra(a)));
 
 exports.dailyExtraPayouts = onSchedule(
-  { cpu: "gcf_gen1", schedule: "10 8 * * *", timeZone: "America/Sao_Paulo", region: "southamerica-east1" },
+  { cpu: "gcf_gen1", schedule: "10 8 * * *", timeZone: "America/Sao_Paulo", region: "southamerica-east1", secrets: [RESEND_SECRET] },
   async () => {
     const r = await core.processExtraPayouts();
     if (!r.count && !r.held) { console.log("dailyExtraPayouts: nada devido hoje."); return; }
     if (r.held) console.log(`dailyExtraPayouts: ${r.held} retido(s) por troca recente de chave PIX.`);
     if (!r.count) return;
+    // Resumo ao admin por e-mail (não pela caixa de notificações do app).
     try {
-      const adminUser = await admin.auth().getUserByEmail(ADMIN_EMAIL);
-      await admin.firestore().collection("notifications").doc(adminUser.uid).collection("pending").add({
-        title: `💸 ${r.count} repasse(s) de adicionais — total R$ ${r.total.toFixed(2).replace(".", ",")}`,
-        body: r.lines.join("\n"),
-        read: false,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
+      await sendAdminSummary(
+        `💸 ${r.count} repasse(s) de adicionais — total R$ ${r.total.toFixed(2).replace(".", ",")}`,
+        r.lines
+      );
     } catch (e) {
-      console.error("dailyExtraPayouts: falha ao notificar admin:", e.message);
+      console.error("dailyExtraPayouts: falha ao enviar o resumo ao admin:", e.message);
     }
     console.log(`dailyExtraPayouts: ${r.count} repasses, total R$ ${r.total.toFixed(2)}`);
   }

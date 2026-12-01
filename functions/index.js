@@ -466,7 +466,7 @@ function parseValue(v, fallbackStr) {
 }
 
 exports.dailyPayouts = onSchedule(
-  { schedule: "0 8 * * *", timeZone: "America/Sao_Paulo", region: "southamerica-east1" },
+  { schedule: "0 8 * * *", timeZone: "America/Sao_Paulo", region: "southamerica-east1", secrets: [RESEND_SECRET] },
   async () => {
     const db = admin.firestore();
     const now = new Date();
@@ -575,18 +575,16 @@ exports.dailyPayouts = onSchedule(
     }
     await batch.commit();
 
-    // Notifica o admin com o resumo
+    // Resumo ao admin por E-MAIL (não pela caixa de notificações do app: a conta
+    // do admin também é usada como tutor de teste e o resumo traz chaves PIX).
     try {
-      const adminUser = await admin.auth().getUserByEmail(ADMIN_EMAIL);
       const totalStr = total.toFixed(2).replace(".", ",");
-      await db.collection("notifications").doc(adminUser.uid).collection("pending").add({
-        title: `💸 ${due.length} repasse(s) hoje — total R$ ${totalStr}`,
-        body: lines.join("\n"),
-        read: false,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
+      await require("./admin_summary").sendAdminSummary(
+        `💸 ${due.length} repasse(s) hoje — total R$ ${totalStr}`,
+        lines
+      );
     } catch (e) {
-      console.error("dailyPayouts: falha ao notificar admin:", e.message);
+      console.error("dailyPayouts: falha ao enviar o resumo ao admin:", e.message);
     }
 
     console.log(`dailyPayouts: ${due.length} repasses, total R$ ${total.toFixed(2)}`);
