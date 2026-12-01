@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../routes/app_routes.dart';
 import '../../services/cep_service.dart';
+import '../../services/marketing_optin.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/vv2/vv_icons.dart';
 import '../../theme/vv2/vv2_tokens.dart';
@@ -2674,47 +2675,61 @@ class _NotificationsSheet extends StatefulWidget {
 }
 
 class _NotificationsSheetState extends State<_NotificationsSheet> {
-  bool _consultas = true;
-  bool _lembretes = true;
-  bool _promocoes = false;
+  bool? _ofertas;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    MarketingOptIn.load().then((v) {
+      if (mounted) setState(() => _ofertas = v);
+    });
+  }
+
+  Future<void> _toggle(bool v) async {
+    if (_saving) return;
+    setState(() {
+      _ofertas = v;
+      _saving = true;
+    });
+    try {
+      await MarketingOptIn.set(v);
+      vvSnack(
+        'Pronto!',
+        v
+            ? 'Você vai receber ofertas e novidades.'
+            : 'Você não vai mais receber ofertas e novidades.',
+        kind: VvSnackKind.success,
+      );
+    } catch (_) {
+      if (mounted) setState(() => _ofertas = !v);
+      vvSnack('Erro', 'Não foi possível salvar. Tente de novo.',
+          kind: VvSnackKind.error);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SwitchTile(
-          'Confirmações de consulta',
-          _consultas,
-          (v) => setState(() => _consultas = v),
-        ),
-        const SizedBox(height: 8),
-        _SwitchTile(
-          'Lembretes de agendamento',
-          _lembretes,
-          (v) => setState(() => _lembretes = v),
-        ),
-        const SizedBox(height: 8),
-        _SwitchTile(
-          'Promoções e novidades',
-          _promocoes,
-          (v) => setState(() => _promocoes = v),
-        ),
-        const SizedBox(height: 20),
-        VvPillButton(
-          label: 'Salvar',
-          onTap: () {
-            Get.back();
-            vvSnack(
-              'Pronto!',
-              'Preferências salvas.',
-              snackPosition: SnackPosition.BOTTOM,
-              backgroundColor: AppColors.success,
-              colorText: Colors.white,
-              margin: const EdgeInsets.all(16),
-              borderRadius: 12,
-              duration: const Duration(seconds: 2),
-            );
-          },
+        if (_ofertas == null)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else
+          _SwitchTile(
+            'Ofertas e novidades',
+            _ofertas!,
+            _saving ? (_) {} : _toggle,
+          ),
+        const SizedBox(height: 12),
+        Text(
+          'Confirmações, avisos e lembretes das suas consultas são sempre enviados.',
+          style: Vv2.t(14, 20, 500, color: Vv2.textSecondary),
         ),
       ],
     );

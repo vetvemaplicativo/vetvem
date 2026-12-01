@@ -10,6 +10,7 @@ import '../../routes/app_routes.dart';
 import '../../data/models/appointment_model.dart';
 import '../../services/analytics_service.dart';
 import '../../services/auth_service.dart';
+import '../../services/marketing_optin.dart';
 import '../../services/region_service.dart';
 import '../../services/municipios_coords.dart';
 import '../vets/vets_controller.dart';
@@ -168,7 +169,9 @@ class HomeController extends GetxController {
         .listen((snap) {
       hasAnyAppointment.value = snap.docs.isNotEmpty;
       appointmentsLoaded.value = true;
-      _maybePromptRating(snap.docs);
+      _maybePromptRating(snap.docs).then((shown) {
+        if (!shown) _maybePromptOptIn(snap.docs);
+      });
       final active = snap.docs.where((doc) {
         final s = doc.data()['status'];
         return s == 'pending_confirmation' || s == 'confirmed';
@@ -223,6 +226,7 @@ class HomeController extends GetxController {
   // No máximo um convite a cada 20 horas.
   static const _ratingBox = 'rating_prompt';
   bool _ratingPromptHandled = false;
+  bool _ratingShown = false;
 
   DateTime? _parseApptDate(String? s) {
     final p = (s ?? '').split('/');
@@ -232,8 +236,8 @@ class HomeController extends GetxController {
     return DateTime(y, m, d);
   }
 
-  Future<void> _maybePromptRating(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) async {
-    if (_ratingPromptHandled) return;
+  Future<bool> _maybePromptRating(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) async {
+    if (_ratingPromptHandled) return _ratingShown;
     final now = DateTime.now();
     final pending = <MapEntry<DateTime, QueryDocumentSnapshot<Map<String, dynamic>>>>[];
     for (final doc in docs) {
@@ -243,20 +247,21 @@ class HomeController extends GetxController {
       if (when == null || now.difference(when).inDays > 45) continue;
       pending.add(MapEntry(when, doc));
     }
-    if (pending.isEmpty) return;
+    if (pending.isEmpty) return false;
     _ratingPromptHandled = true;
     try {
       await GetStorage.init(_ratingBox);
       final box = GetStorage(_ratingBox);
       final last = box.read<int>('last') ?? 0;
-      if (now.millisecondsSinceEpoch - last < 20 * 3600 * 1000) return;
+      if (now.millisecondsSinceEpoch - last < 20 * 3600 * 1000) return false;
       pending.sort((a, b) => b.key.compareTo(a.key));
       final pick = pending.where((e) => (box.read<int>('skip_${e.value.id}') ?? 0) < 2).toList();
-      if (pick.isEmpty) return;
+      if (pick.isEmpty) return false;
       final doc = pick.first.value;
       final d = doc.data();
       await Future.delayed(const Duration(seconds: 2));
-      if (Get.isDialogOpen == true || Get.isBottomSheetOpen == true) return;
+      if (Get.isDialogOpen == true || Get.isBottomSheetOpen == true) return false;
+      _ratingShown = true;
       box.write('last', DateTime.now().millisecondsSinceEpoch);
       final vet = (d['vetName'] as String?)?.trim() ?? '';
       final go = await Get.bottomSheet<bool>(
@@ -289,9 +294,25 @@ class HomeController extends GetxController {
       } else {
         box.write('skip_${doc.id}', (box.read<int>('skip_${doc.id}') ?? 0) + 1);
       }
+      return true;
     } catch (_) {
       // convite é só um lembrete: nunca atrapalha o app
+      return false;
     }
+  }
+
+  // ── Convite de ofertas (opt-in de marketing) ──────────────────────────────
+  // Só para quem já teve consulta concluída; nunca no mesmo momento do
+  // convite de avaliação. Regras de repetição em MarketingOptIn.
+  bool _optInHandled = false;
+  Future<void> _maybePromptOptIn(
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) async {
+    if (_optInHandled) return;
+    if (!docs.any((d) => d.data()['status'] == 'completed')) return;
+    _optInHandled = true;
+    await Future.delayed(const Duration(seconds: 5));
+    if (_ratingShown) return;
+    await MarketingOptIn.maybePrompt();
   }
 
   void changeTab(int index) {

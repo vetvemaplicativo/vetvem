@@ -1,3 +1,4 @@
+import 'marketing_optin.dart';
 import 'dart:convert';
 import 'analytics_service.dart';
 import 'dart:io';
@@ -41,7 +42,10 @@ class AuthService extends GetxService {
           photoUrl: user.photoURL,
         );
         if (!user.isAnonymous) {
-          Future.delayed(const Duration(seconds: 2), () => NotificationService.init());
+          Future.delayed(const Duration(seconds: 2), () async {
+            await NotificationService.init();
+            await MarketingOptIn.syncTopic();
+          });
         }
       } else {
         currentUser.value = null;
