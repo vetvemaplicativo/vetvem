@@ -725,6 +725,54 @@ class _PhotoWithCard extends StatefulWidget {
 class _PhotoWithCardState extends State<_PhotoWithCard> {
   bool _failed = false;
   static const _overlap = 20.0;
+  // Fotos antigas do Pro têm só 256 px: esticadas na largura toda ficam
+  // pixeladas. Abaixo deste limite, mostramos a foto em círculo médio.
+  static const _minWidthPx = 480;
+  int? _pxWidth;
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(covariant _PhotoWithCard old) {
+    super.didUpdateWidget(old);
+    if (old.image != widget.image) {
+      _pxWidth = null;
+      _resolve();
+    }
+  }
+
+  void _resolve() {
+    final image = widget.image;
+    if (image == null) return;
+    final stream = image.resolve(createLocalImageConfiguration(context));
+    if (stream.key == _stream?.key) return;
+    _unlisten();
+    _stream = stream;
+    _listener = ImageStreamListener((info, _) {
+      if (mounted) setState(() => _pxWidth = info.image.width);
+    }, onError: (_, _) {
+      if (mounted) setState(() => _failed = true);
+    });
+    stream.addListener(_listener!);
+  }
+
+  void _unlisten() {
+    if (_stream != null && _listener != null) {
+      _stream!.removeListener(_listener!);
+    }
+  }
+
+  @override
+  void dispose() {
+    _unlisten();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -735,6 +783,30 @@ class _PhotoWithCardState extends State<_PhotoWithCard> {
         children: [
           const _AvatarFallback(),
           const SizedBox(height: 8),
+          widget.card,
+        ],
+      );
+    }
+    if (_pxWidth != null && _pxWidth! < _minWidthPx) {
+      return Column(
+        children: [
+          Container(
+            width: 148,
+            height: 148,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Vv2.surface.withValues(alpha: 0.6),
+              shape: BoxShape.circle,
+            ),
+            child: ClipOval(
+              child: Image(
+                image: image,
+                fit: BoxFit.cover,
+                semanticLabel: 'Foto do profissional',
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           widget.card,
         ],
       );
