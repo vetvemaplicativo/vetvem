@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../profile/profile_controller.dart';
@@ -28,7 +29,7 @@ class RatingController extends GetxController {
 
   Future<void> submit(String comment) async {
     if (selectedStars.value == 0) {
-      Get.snackbar('Atenção', 'Selecione pelo menos 1 estrela',
+      vvSnack('Atenção', 'Selecione pelo menos 1 estrela',
           snackPosition: SnackPosition.TOP);
       return;
     }
@@ -38,7 +39,7 @@ class RatingController extends GetxController {
           .rateConsultation(consultationId, selectedStars.value, comment);
       isSubmitted.value = true;
     } catch (_) {
-      Get.snackbar('Erro', 'Não foi possível enviar a avaliação. Tente novamente.',
+      vvSnack('Erro', 'Não foi possível enviar a avaliação. Tente novamente.',
           snackPosition: SnackPosition.TOP);
     } finally {
       isLoading.value = false;

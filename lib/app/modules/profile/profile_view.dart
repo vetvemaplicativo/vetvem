@@ -1,3 +1,5 @@
+import '../../widgets/vv_month_year_picker.dart';
+import '../../widgets/vv_snack.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,8 +8,17 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../routes/app_routes.dart';
 import '../../services/cep_service.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv_icons.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/auth_widgets.dart';
+import '../../widgets/vv_sheet.dart';
+import '../consultas/consulta_status.dart';
+import '../consultas/consultas_view.dart' show ConsultaPetAvatar;
+
 import '../terms/terms_view.dart';
 import 'profile_controller.dart';
+
+const _kRed = Color(0xFF8C1D18);
 
 class ProfileView extends GetView<ProfileController> {
   const ProfileView({super.key});
@@ -15,47 +26,80 @@ class ProfileView extends GetView<ProfileController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Vv2Pastel.cream,
       body: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(context),
+            DecoratedBox(
+              decoration: const BoxDecoration(gradient: Vv2.headerGradient),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Vv2.gutter,
+                    20,
+                    Vv2.gutter,
+                    56,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: Text('Perfil', style: Vv2.t(28, 34, 700)),
+                  ),
+                ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(0, -40),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Vv2.gutter),
+                child: _buildHeader(context),
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(Vv2.gutter, 0, Vv2.gutter, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _sectionTitle('Meus Pets'),
-                  const SizedBox(height: 12),
-                  Obx(() => Column(
-                        children: [
-                          ...controller.pets.map(
-                              (p) => _PetCard(pet: p, controller: controller)),
-                          _AddPetCard(controller: controller),
-                        ],
-                      )),
+                  Transform.translate(
+                    offset: const Offset(0, -16),
+                    child: _sectionTitle('Meus Pets'),
+                  ),
+                  Obx(
+                    () => Column(
+                      children: [
+                        ...controller.pets.map(
+                          (p) => _PetCard(pet: p, controller: controller),
+                        ),
+                        _AddPetCard(controller: controller),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 28),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _sectionTitle('Últimas consultas'),
-                      GestureDetector(
-                        onTap: () => _showFullHistory(context),
-                        child: const Text('Ver tudo',
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w600)),
+                      Expanded(child: _sectionTitle('Últimas consultas')),
+                      TextButton(
+                        onPressed: () => _showFullHistory(context),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, Vv2.tapMin),
+                        ),
+                        child: Text(
+                          'Ver tudo',
+                          style: Vv2.t(15, 20, 700, color: Vv2.primary),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Obx(() => Column(
-                        children: controller.recentConsultations
-                            .take(3)
-                            .map((c) => _ConsultationCard(item: c))
-                            .toList(),
-                      )),
+                  const SizedBox(height: 8),
+                  Obx(
+                    () => Column(
+                      children: controller.recentConsultations
+                          .take(3)
+                          .map((c) => _ConsultationCard(item: c))
+                          .toList(),
+                    ),
+                  ),
                   const SizedBox(height: 28),
                   _sectionTitle('Configurações'),
                   const SizedBox(height: 12),
@@ -63,27 +107,42 @@ class ProfileView extends GetView<ProfileController> {
                   const SizedBox(height: 20),
                   OutlinedButton.icon(
                     onPressed: () => _showLogoutDialog(context),
-                    icon: const Icon(Icons.logout,
-                        color: AppColors.error, size: 18),
-                    label: const Text('Sair da conta',
-                        style: TextStyle(color: AppColors.error)),
+                    icon: const VvIcon(VvFn.logout, color: _kRed, size: 20),
+                    label: Text(
+                      'Sair da conta',
+                      style: Vv2.t(16, 22, 700, color: _kRed),
+                    ),
                     style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.error)),
+                      backgroundColor: Vv2.surface,
+                      minimumSize: const Size.fromHeight(Vv2.buttonMin),
+                      shape: const StadiumBorder(),
+                      side: const BorderSide(color: _kRed),
+                    ),
                   ),
                   const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: () => _showDeleteAccountDialog(context),
-                    child: const Text('Encerrar conta',
-                        style: TextStyle(
-                            color: AppColors.textLight,
-                            fontSize: 13,
-                            decoration: TextDecoration.underline)),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => _showDeleteAccountDialog(context),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, Vv2.tapMin),
+                      ),
+                      child: Text(
+                        'Encerrar conta',
+                        style: Vv2.t(
+                          14,
+                          20,
+                          600,
+                          color: Vv2.textSecondary,
+                        ).copyWith(decoration: TextDecoration.underline),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  const Center(
-                    child: Text('VetVem v1.0.0',
-                        style: TextStyle(
-                            fontSize: 12, color: AppColors.textLight)),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: Text(
+                      'VetVem v1.0.0',
+                      style: Vv2.t(13, 18, 400, color: Vv2.textSecondary),
+                    ),
                   ),
                   const SizedBox(height: 24),
                 ],
@@ -95,132 +154,152 @@ class ProfileView extends GetView<ProfileController> {
     );
   }
 
-  Widget _sectionTitle(String title) => Text(title,
-      style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: AppColors.textDark));
+  Widget _sectionTitle(String title) =>
+      Semantics(header: true, child: Text(title, style: Vv2.t(20, 26, 700)));
 
-  // ── Header ────────────────────────────────────────────────────────
+  // ── Cartão do perfil ──────────────────────────────────────────────
 
   Widget _buildHeader(BuildContext context) {
-    return Material(
-      color: AppColors.primary,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-          child: Obx(() => Column(
-                children: [
-                  GestureDetector(
-                    onTap: () => _showPhotoOptions(context),
-                    child: Stack(
-                      children: [
-                        Container(
-                          width: 84,
-                          height: 84,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.2),
-                            border: Border.all(color: Colors.white, width: 3),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      decoration: BoxDecoration(
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: Vv2.cardShadow,
+      ),
+      child: Obx(() {
+        final name = controller.userName.value.trim();
+        final initials = name.isEmpty
+            ? '?'
+            : name
+                  .split(' ')
+                  .where((e) => e.isNotEmpty)
+                  .take(2)
+                  .map((e) => e[0].toUpperCase())
+                  .join();
+        final avatar = Semantics(
+          button: true,
+          label: 'Trocar foto do perfil',
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: () => _showPhotoOptions(context),
+            child: Stack(
+              children: [
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Vv2.pressedSurface,
+                  ),
+                  child: controller.userPhotoUrl.value.isEmpty
+                      ? Center(
+                          child: Text(
+                            initials,
+                            style: Vv2.t(
+                              26,
+                              32,
+                              700,
+                              color: Vv2.onPrimaryContainer,
+                            ),
                           ),
-                          child: controller.userPhotoUrl.value.isEmpty
-                              ? Center(
-                                  child: Text(
-                                    controller.userName.value.trim().isEmpty
-                                        ? '?'
-                                        : controller.userName.value
-                                            .trim()
-                                            .split(' ')
-                                            .where((e) => e.isNotEmpty)
-                                            .take(2)
-                                            .map((e) => e[0].toUpperCase())
-                                            .join(),
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 28,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                )
-                              : ClipOval(child: _profileImage(controller.userPhotoUrl.value, 84)),
+                        )
+                      : ClipOval(
+                          child: _profileImage(
+                            controller.userPhotoUrl.value,
+                            76,
+                          ),
                         ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: controller.isUploadingPhoto.value
-                              ? Container(
-                                  width: 28, height: 28,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: AppColors.primary, width: 2),
-                                  ),
-                                  padding: const EdgeInsets.all(6),
-                                  child: const CircularProgressIndicator(
-                                      strokeWidth: 2, color: AppColors.primary),
-                                )
-                              : Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: AppColors.primary, width: 2),
-                                  ),
-                                  child: const Icon(Icons.camera_alt,
-                                      size: 14, color: AppColors.primary),
-                                ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: Vv2.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Vv2.primary, width: 2),
+                    ),
+                    padding: controller.isUploadingPhoto.value
+                        ? const EdgeInsets.all(6)
+                        : null,
+                    child: controller.isUploadingPhoto.value
+                        ? const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Vv2.primary,
+                          )
+                        : const VvIcon(
+                            VvFn.camera,
+                            size: 15,
+                            color: Vv2.primary,
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                avatar,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        controller.userName.value,
+                        style: Vv2.t(20, 26, 700),
+                      ),
+                      if (controller.userEmail.value.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          controller.userEmail.value,
+                          style: Vv2.t(14, 20, 400, color: Vv2.textSecondary),
                         ),
                       ],
-                    ),
+                      if (controller.userPhone.value.isNotEmpty)
+                        Text(
+                          controller.userPhone.value,
+                          style: Vv2.t(14, 20, 400, color: Vv2.textSecondary),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 14),
-                  Text(controller.userName.value,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(controller.userEmail.value,
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13)),
-                  const SizedBox(height: 2),
-                  Text(controller.userPhone.value,
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13)),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: () => _showEditProfile(context),
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.white, width: 1.5),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 8),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20)),
-                    ),
-                    icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Editar perfil',
-                        style: TextStyle(fontSize: 13)),
-                  ),
-                ],
-              )),
-        ),
-      ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: () => _showEditProfile(context),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Vv2.primary, width: 1.5),
+                foregroundColor: Vv2.primary,
+                minimumSize: const Size.fromHeight(Vv2.tapMin),
+                shape: const StadiumBorder(),
+              ),
+              icon: const VvIcon(VvFn.edit, size: 18),
+              label: Text(
+                'Editar perfil',
+                style: Vv2.t(15, 20, 700, color: Vv2.primary),
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 
   // ── Editar perfil ─────────────────────────────────────────────────
 
   void _showEditProfile(BuildContext context) {
-    final nameCtrl =
-        TextEditingController(text: controller.userName.value);
-    final emailCtrl =
-        TextEditingController(text: controller.userEmail.value);
-    final phoneCtrl =
-        TextEditingController(text: controller.userPhone.value);
+    final nameCtrl = TextEditingController(text: controller.userName.value);
+    final emailCtrl = TextEditingController(text: controller.userEmail.value);
+    final phoneCtrl = TextEditingController(text: controller.userPhone.value);
 
     showModalBottomSheet(
       context: context,
@@ -234,16 +313,18 @@ class ProfileView extends GetView<ProfileController> {
               controller: nameCtrl,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                  labelText: 'Nome completo',
-                  prefixIcon: Icon(Icons.person_outline)),
+                labelText: 'Nome completo',
+                prefixIcon: VvIcon(VvFn.user),
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: emailCtrl,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
-                  labelText: 'E-mail',
-                  prefixIcon: Icon(Icons.email_outlined)),
+                labelText: 'E-mail',
+                prefixIcon: VvIcon(VvFn.email),
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -251,13 +332,15 @@ class ProfileView extends GetView<ProfileController> {
               keyboardType: TextInputType.phone,
               inputFormatters: [_PhoneMaskFormatter()],
               decoration: const InputDecoration(
-                  labelText: 'Celular',
-                  hintText: '(21) 9 9999-9999',
-                  prefixIcon: Icon(Icons.phone_outlined)),
+                labelText: 'Celular',
+                hintText: '(21) 9 9999-9999',
+                prefixIcon: VvIcon(VvFn.phone),
+              ),
             ),
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () async {
+            VvPillButton(
+              label: 'Salvar alterações',
+              onTap: () async {
                 await controller.updateProfile(
                   name: nameCtrl.text.trim(),
                   email: emailCtrl.text.trim(),
@@ -266,7 +349,6 @@ class ProfileView extends GetView<ProfileController> {
                 Get.back();
                 _showSuccess('Perfil atualizado!');
               },
-              child: const Text('Salvar alterações'),
             ),
           ],
         ),
@@ -287,35 +369,53 @@ class ProfileView extends GetView<ProfileController> {
         maxChildSize: 0.95,
         builder: (_, scrollCtrl) => Container(
           decoration: const BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            color: Vv2.surface,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(Vv2.rOverlay),
+            ),
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 12),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB),
-                    borderRadius: BorderRadius.circular(2)),
+              const SizedBox(height: 10),
+              Center(
+                child: Container(
+                  width: 32,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Vv2.brand,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Vv2.gutter),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'Histórico de consultas',
+                    style: Vv2.t(22, 28, 700),
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
-              const Text('Histórico de consultas',
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textDark)),
-              const SizedBox(height: 16),
               Expanded(
-                child: Obx(() => ListView.builder(
-                      controller: scrollCtrl,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount:
-                          controller.recentConsultations.length,
-                      itemBuilder: (_, i) => _ConsultationCard(
-                          item: controller.recentConsultations[i]),
-                    )),
+                child: Obx(
+                  () => ListView.builder(
+                    controller: scrollCtrl,
+                    padding: const EdgeInsets.fromLTRB(
+                      Vv2.gutter,
+                      0,
+                      Vv2.gutter,
+                      Vv2.gutter,
+                    ),
+                    itemCount: controller.recentConsultations.length,
+                    itemBuilder: (_, i) => _ConsultationCard(
+                      item: controller.recentConsultations[i],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -326,173 +426,123 @@ class ProfileView extends GetView<ProfileController> {
 
   // ── Logout ────────────────────────────────────────────────────────
 
-  void _showLogoutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Sair da conta'),
-        content: const Text('Tem certeza que deseja sair?'),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(),
-              child: const Text('Cancelar')),
-          TextButton(
-            onPressed: controller.logout,
-            child: const Text('Sair',
-                style: TextStyle(color: AppColors.error)),
-          ),
-        ],
-      ),
+  Future<void> _showLogoutDialog(BuildContext context) async {
+    final ok = await vvConfirm(
+      context,
+      title: 'Sair da conta',
+      message: 'Tem certeza que deseja sair?',
+      confirmLabel: 'Sair',
+      cancelLabel: 'Cancelar',
     );
+    if (ok) controller.logout();
   }
 
   // ── Encerrar conta (LGPD / Apple 5.1.1(v)) ───────────────────────────
 
-  void _showDeleteAccountDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Encerrar conta'),
-        content: const Text(
+  Future<void> _showDeleteAccountDialog(BuildContext context) async {
+    final ok = await vvConfirm(
+      context,
+      title: 'Encerrar conta',
+      message:
           'Isso vai apagar seus dados pessoais e cancelar consultas em '
           'aberto (com estorno, se já pagas). Consultas já concluídas ficam '
           'guardadas de forma anônima só pelo prazo exigido por lei fiscal. '
           'Essa ação não pode ser desfeita.\n\nTem certeza que deseja continuar?',
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(),
-              child: const Text('Cancelar')),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              _confirmDeleteAccount(context);
-            },
-            child: const Text('Continuar',
-                style: TextStyle(color: AppColors.error)),
-          ),
-        ],
-      ),
+      confirmLabel: 'Continuar',
+      cancelLabel: 'Cancelar',
+      destructive: true,
     );
+    if (ok && context.mounted) _confirmDeleteAccount(context);
   }
 
   // Segunda confirmação (ação destrutiva e irreversível) antes de chamar a
   // Cloud Function de verdade.
   void _confirmDeleteAccount(BuildContext context) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Tem certeza mesmo?'),
-        content: const Text(
-          'Sua conta será encerrada definitivamente e você será desconectado.',
-        ),
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => VvSheet(
+        title: 'Tem certeza mesmo?',
+        subtitle:
+            'Sua conta será encerrada definitivamente e você será desconectado.',
         actions: [
-          TextButton(
-              onPressed: () => Get.back(),
-              child: const Text('Cancelar')),
-          Obx(() => TextButton(
-                onPressed: controller.isDeletingAccount.value
-                    ? null
-                    : () async {
-                        final ok = await controller.deleteAccount();
-                        if (!ok && Get.isDialogOpen == true) Get.back();
-                      },
-                child: controller.isDeletingAccount.value
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Encerrar conta',
-                        style: TextStyle(color: AppColors.error)),
-              )),
+          Obx(
+            () => VvPillButton(
+              label: 'Encerrar conta',
+              kind: VvPillKind.danger,
+              loading: controller.isDeletingAccount.value,
+              onTap: controller.isDeletingAccount.value
+                  ? null
+                  : () async {
+                      final ok = await controller.deleteAccount();
+                      if (!ok && ctx.mounted) Navigator.of(ctx).pop();
+                    },
+            ),
+          ),
+          Obx(
+            () => VvPillButton(
+              label: 'Cancelar',
+              kind: VvPillKind.outlined,
+              onTap: controller.isDeletingAccount.value
+                  ? null
+                  : () => Navigator.of(ctx).pop(),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  void _showSuccess(String msg) => Get.snackbar(
-        'Pronto!', msg,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-        duration: const Duration(seconds: 2),
-        icon: const Icon(Icons.check_circle_outline, color: Colors.white),
-      );
+  void _showSuccess(String msg) => vvSnack(
+    'Pronto!',
+    msg,
+    snackPosition: SnackPosition.BOTTOM,
+    backgroundColor: AppColors.success,
+    colorText: Colors.white,
+    margin: const EdgeInsets.all(16),
+    borderRadius: 12,
+    duration: const Duration(seconds: 2),
+    icon: const VvIcon(VvFn.success, color: Colors.white),
+  );
 
   // ignore: unused_element
-  void _showComingSoon(String feature) => Get.snackbar(
-        'Em breve', '$feature estará disponível em breve.',
-        snackPosition: SnackPosition.BOTTOM,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-        duration: const Duration(seconds: 2),
-      );
+  void _showComingSoon(String feature) => vvSnack(
+    'Em breve',
+    '$feature estará disponível em breve.',
+    snackPosition: SnackPosition.BOTTOM,
+    margin: const EdgeInsets.all(16),
+    borderRadius: 12,
+    duration: const Duration(seconds: 2),
+  );
 
   void _showPhotoOptions(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(child: Container(width: 40, height: 4,
-                decoration: BoxDecoration(color: const Color(0xFFE5E7EB),
-                    borderRadius: BorderRadius.circular(2)))),
-            const SizedBox(height: 20),
-            const Text('Foto de perfil',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700,
-                    color: AppColors.textDark)),
-            const SizedBox(height: 20),
-            ListTile(
-              leading: Container(
-                width: 42, height: 42,
-                decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    shape: BoxShape.circle),
-                child: const Icon(Icons.camera_alt_outlined,
-                    color: AppColors.primary),
-              ),
-              title: const Text('Tirar foto'),
-              subtitle: const Text('Usar a câmera do dispositivo'),
-              onTap: () async {
-                Get.back();
-                await controller.pickAndUploadPhoto(camera: true);
-              },
-            ),
-            ListTile(
-              leading: Container(
-                width: 42, height: 42,
-                decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    shape: BoxShape.circle),
-                child: const Icon(Icons.photo_library_outlined,
-                    color: AppColors.primary),
-              ),
-              title: const Text('Escolher da galeria'),
-              subtitle: const Text('Selecionar uma foto existente'),
-              onTap: () async {
-                Get.back();
-                await controller.pickAndUploadPhoto(camera: false);
-              },
-            ),
-          ],
-        ),
+    showVvSheet(
+      context,
+      (_) => VvSheet(
+        title: 'Foto de perfil',
+        children: [
+          VvInfoCard(
+            leading: const VvIcon(VvFn.camera, color: Vv2.primary),
+            label: 'Tirar foto',
+            value: 'Usar a câmera do dispositivo',
+            onTap: () async {
+              Get.back();
+              await controller.pickAndUploadPhoto(camera: true);
+            },
+          ),
+          VvInfoCard(
+            leading: const VvIcon(VvFn.gallery, color: Vv2.primary),
+            label: 'Escolher da galeria',
+            value: 'Selecionar uma foto existente',
+            onTap: () async {
+              Get.back();
+              await controller.pickAndUploadPhoto(camera: false);
+            },
+          ),
+        ],
       ),
     );
   }
@@ -516,127 +566,103 @@ class _PetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final emoji = pet.species == 'cat'
-        ? '🐱'
+    final speciesLabel = pet.species == 'cat'
+        ? 'Gato'
         : pet.species == 'dog'
-            ? '🐶'
-            : pet.species == 'bird'
-                ? '🐦'
-                : '🐾';
+        ? 'Cão'
+        : pet.species == 'bird'
+        ? 'Ave'
+        : 'Pet';
     final hasPhoto = pet.photoBase64.isNotEmpty;
+    final sub = [
+      if (pet.ageLabel.isNotEmpty) pet.ageLabel,
+      if (pet.sex.isNotEmpty) pet.sex,
+    ].join(' · ');
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(14, 14, 4, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: AppColors.cardShadow,
-              blurRadius: 8,
-              offset: const Offset(0, 2))
-        ],
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: Vv2.cardShadow,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                  image: hasPhoto
-                      ? DecorationImage(
-                          image: MemoryImage(base64Decode(
-                              pet.photoBase64.split(',').last)),
-                          fit: BoxFit.cover)
-                      : null,
-                ),
-                child: hasPhoto
-                    ? null
-                    : Center(
-                        child: Text(emoji,
-                            style: const TextStyle(fontSize: 28))),
-              ),
-              if (hasPhoto)
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                          color: const Color(0xFFE5E7EB), width: 1),
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: Vv2.pressedSurface,
+              shape: BoxShape.circle,
+              image: hasPhoto
+                  ? DecorationImage(
+                      image: MemoryImage(
+                        base64Decode(pet.photoBase64.split(',').last),
+                      ),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
+            ),
+            child: hasPhoto
+                ? null
+                : Center(
+                    child: VvIcon.species(
+                      pet.species,
+                      speciesLabel,
+                      size: 36,
+                      color: Vv2.onPrimaryContainer,
                     ),
-                    child: Center(
-                        child: Text(emoji,
-                            style: const TextStyle(fontSize: 12))),
                   ),
-                ),
-            ],
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(pet.name,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                        color: AppColors.textDark)),
-                const SizedBox(height: 3),
-                Text(pet.breed,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textMedium)),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    if (pet.ageLabel.isNotEmpty) _MiniChip(pet.ageLabel),
-                    _MiniChip(pet.sex),
-                    if (pet.castrated)
-                      _MiniChip('Castrado', color: AppColors.success),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: () => _showPetConsultations(context, pet),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.event_note_rounded,
-                            size: 13, color: AppColors.primary),
-                        SizedBox(width: 4),
-                        Text('Ver consultas',
-                            style: TextStyle(
-                                fontSize: 11,
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w600)),
-                      ],
-                    ),
+                Text(pet.name, style: Vv2.t(18, 24, 700)),
+                if (pet.breed.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    pet.breed,
+                    style: Vv2.t(14, 20, 500, color: Vv2.textSecondary),
+                  ),
+                ],
+                if (sub.isNotEmpty)
+                  Text(
+                    sub,
+                    style: Vv2.t(14, 20, 400, color: Vv2.textSecondary),
+                  ),
+                if (pet.castrated) ...[
+                  const SizedBox(height: 6),
+                  const _MiniChip('Castrado', color: Vv2.successFg),
+                ],
+                TextButton.icon(
+                  onPressed: () => _showPetConsultations(context, pet),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Vv2.primary,
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(48, Vv2.tapMin),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  icon: const VvIcon(
+                    VvFn.navConsults,
+                    size: 18,
+                    color: Vv2.primary,
+                  ),
+                  label: Text(
+                    'Ver consultas',
+                    style: Vv2.t(15, 20, 700, color: Vv2.primary),
                   ),
                 ),
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.more_vert,
-                color: AppColors.textLight, size: 20),
+            tooltip: 'Opções de ${pet.name}',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: const VvIcon(VvFn.more, color: Vv2.textSecondary, size: 24),
             onPressed: () => _showPetOptions(context),
           ),
         ],
@@ -645,10 +671,11 @@ class _PetCard extends StatelessWidget {
   }
 
   void _showPetConsultations(BuildContext context, PetProfile pet) {
-    final consultations = controller.recentConsultations
-        .where((c) => c.petName == pet.name && c.status == 'completed')
-        .toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
+    final consultations =
+        controller.recentConsultations
+            .where((c) => c.petName == pet.name && c.status == 'completed')
+            .toList()
+          ..sort((a, b) => b.date.compareTo(a.date));
 
     showModalBottomSheet(
       context: context,
@@ -661,34 +688,49 @@ class _PetCard extends StatelessWidget {
         expand: false,
         builder: (_, sc) => Container(
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            color: Vv2.surface,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(Vv2.rOverlay),
+            ),
           ),
           child: Column(
             children: [
-              const SizedBox(height: 12),
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(2))),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(children: [
-                  const Icon(Icons.event_note_rounded, color: AppColors.primary, size: 20),
-                  const SizedBox(width: 8),
-                  Text('Consultas de ${pet.name}',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textDark)),
-                ]),
+              const SizedBox(height: 10),
+              Container(
+                width: 32,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Vv2.brand,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-              const SizedBox(height: 12),
-              const Divider(height: 1),
+              const SizedBox(height: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Vv2.gutter),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      'Consultas de ${pet.name}',
+                      style: Vv2.t(22, 28, 700),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               if (consultations.isEmpty)
                 Expanded(
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.calendar_today_outlined, size: 48, color: AppColors.textLight),
+                        VvIcon(VvFn.calendar, size: 48, color: Vv2.outline),
                         const SizedBox(height: 12),
-                        const Text('Nenhuma consulta concluída', style: TextStyle(color: AppColors.textMedium)),
+                        const Text(
+                          'Nenhuma consulta concluída',
+                          style: TextStyle(color: Vv2.textSecondary),
+                        ),
                       ],
                     ),
                   ),
@@ -702,48 +744,87 @@ class _PetCard extends StatelessWidget {
                     itemBuilder: (_, i) {
                       final item = consultations[i];
                       return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        elevation: 1,
+                        margin: const EdgeInsets.only(bottom: 8),
+                        color: Vv2Pastel.cream,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Vv2.rControl),
+                          side: const BorderSide(color: Vv2.pressedSurface),
+                        ),
+                        elevation: 0,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(Vv2.rControl),
                           onTap: item.prontuario != null
                               ? () {
                                   Get.back();
-                                  Get.toNamed(Routes.prontuario, arguments: {'item': item});
+                                  Get.toNamed(
+                                    Routes.prontuario,
+                                    arguments: {'item': item},
+                                  );
                                 }
                               : null,
                           child: Padding(
                             padding: const EdgeInsets.all(14),
-                            child: Row(children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(item.vetName,
-                                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textDark)),
-                                    const SizedBox(height: 2),
-                                    Text(item.specialty,
-                                        style: const TextStyle(fontSize: 12, color: AppColors.textMedium)),
-                                    const SizedBox(height: 4),
-                                    Text(item.date,
-                                        style: const TextStyle(fontSize: 12, color: AppColors.textLight)),
-                                  ],
-                                ),
-                              ),
-                              if (item.prontuario != null)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(8),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.vetName,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
+                                          color: Vv2.text,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        item.specialty,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: Vv2.textSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        item.date,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: Vv2.outline,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  child: const Text('Prontuário',
-                                      style: TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w600)),
-                                )
-                              else
-                                const Icon(Icons.lock_outline, size: 16, color: AppColors.textLight),
-                            ]),
+                                ),
+                                if (item.prontuario != null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Vv2.primary.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Text(
+                                      'Prontuário',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Vv2.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  const VvIcon(
+                                    VvFn.lock,
+                                    size: 16,
+                                    color: Vv2.outline,
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       );
@@ -758,52 +839,29 @@ class _PetCard extends StatelessWidget {
   }
 
   void _showPetOptions(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                  color: const Color(0xFFE5E7EB),
-                  borderRadius: BorderRadius.circular(2)),
-            ),
-            const SizedBox(height: 20),
-            Text(pet.name,
-                style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark)),
-            const SizedBox(height: 20),
-            _OptionTile(
-              icon: Icons.edit_outlined,
-              label: 'Editar informações',
-              onTap: () {
-                Get.back();
-                _showEditPet(context);
-              },
-            ),
-            const Divider(height: 1),
-            _OptionTile(
-              icon: Icons.delete_outline,
-              label: 'Remover pet',
-              color: AppColors.error,
-              onTap: () {
-                Get.back();
-                _confirmRemove(context);
-              },
-            ),
-          ],
-        ),
+    showVvSheet(
+      context,
+      (_) => VvSheet(
+        title: pet.name,
+        children: [
+          VvInfoCard(
+            leading: const VvIcon(VvFn.edit, color: Vv2.primary),
+            label: 'Editar informações',
+            onTap: () {
+              Get.back();
+              _showEditPet(context);
+            },
+          ),
+          VvInfoCard(
+            leading: const VvIcon(VvFn.delete, color: _kRed),
+            label: 'Remover pet',
+            labelColor: _kRed,
+            onTap: () {
+              Get.back();
+              _confirmRemove(context);
+            },
+          ),
+        ],
       ),
     );
   }
@@ -816,48 +874,36 @@ class _PetCard extends StatelessWidget {
       builder: (_) => _EditPetSheet(pet: pet, controller: controller),
     );
   }
-  void _confirmRemove(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Remover ${pet.name}'),
-        content: Text(
-            'Tem certeza que deseja remover ${pet.name} da sua conta?'),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(), child: const Text('Cancelar')),
-          TextButton(
-            onPressed: () {
-              controller.removePet(pet);
-              Get.back();
-            },
-            child: const Text('Remover',
-                style: TextStyle(color: AppColors.error)),
-          ),
-        ],
-      ),
+
+  Future<void> _confirmRemove(BuildContext context) async {
+    final ok = await vvConfirm(
+      context,
+      title: 'Remover ${pet.name}',
+      message: 'Tem certeza que deseja remover ${pet.name} da sua conta?',
+      confirmLabel: 'Remover',
+      cancelLabel: 'Cancelar',
+      destructive: true,
     );
+    if (ok) controller.removePet(pet);
   }
 }
 
 class _MiniChip extends StatelessWidget {
   final String label;
   final Color color;
-  const _MiniChip(this.label, {this.color = AppColors.textMedium});
+  const _MiniChip(this.label, {this.color = Vv2.textSecondary});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
+        color: color == Vv2.successFg
+            ? Vv2.successBg
+            : color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(Vv2.rPill),
       ),
-      child: Text(label,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+      child: Text(label, style: Vv2.t(13, 18, 700, color: color)),
     );
   }
 }
@@ -882,8 +928,18 @@ class _EditPetSheetState extends State<_EditPetSheet> {
   int? _birthMonth;
 
   static const _months = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+    'Janeiro',
+    'Fevereiro',
+    'Março',
+    'Abril',
+    'Maio',
+    'Junho',
+    'Julho',
+    'Agosto',
+    'Setembro',
+    'Outubro',
+    'Novembro',
+    'Dezembro',
   ];
 
   @override
@@ -915,93 +971,16 @@ class _EditPetSheetState extends State<_EditPetSheet> {
   }
 
   Future<void> _pickBirthDate() async {
-    final now = DateTime.now();
-    int selectedYear = _birthYear ?? now.year;
-    int selectedMonth = _birthMonth ?? now.month;
-
-    await showDialog(
-      context: context,
-      builder: (_) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: const Text('Mês e ano de nascimento',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Ano
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Ano', style: TextStyle(fontWeight: FontWeight.w600)),
-                  Row(children: [
-                    IconButton(
-                      icon: const Icon(Icons.remove_circle_outline),
-                      onPressed: selectedYear > 2000
-                          ? () => setS(() => selectedYear--)
-                          : null,
-                    ),
-                    Text('$selectedYear',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    IconButton(
-                      icon: const Icon(Icons.add_circle_outline),
-                      onPressed: selectedYear < now.year
-                          ? () => setS(() => selectedYear++)
-                          : null,
-                    ),
-                  ]),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // Mês em grid
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: List.generate(12, (i) {
-                  final sel = selectedMonth == i + 1;
-                  // Bloqueia meses futuros no ano atual
-                  final disabled = selectedYear == now.year && i + 1 > now.month;
-                  return GestureDetector(
-                    onTap: disabled ? null : () => setS(() => selectedMonth = i + 1),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: sel ? AppColors.primary : (disabled ? const Color(0xFFF3F4F6) : const Color(0xFFF9FAFB)),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: sel ? AppColors.primary : const Color(0xFFE5E7EB),
-                        ),
-                      ),
-                      child: Text(
-                        _months[i].substring(0, 3),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: sel ? FontWeight.bold : FontWeight.normal,
-                          color: sel ? Colors.white : (disabled ? const Color(0xFFD1D5DB) : AppColors.textDark),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-              onPressed: () {
-                setState(() {
-                  _birthYear = selectedYear;
-                  _birthMonth = selectedMonth;
-                });
-                Navigator.pop(ctx);
-              },
-              child: const Text('Confirmar'),
-            ),
-          ],
-        ),
-      ),
+    final r = await showVvMonthYearPicker(
+      context,
+      year: _birthYear,
+      month: _birthMonth,
     );
+    if (r == null || !mounted) return;
+    setState(() {
+      _birthYear = r.$1;
+      _birthMonth = r.$2;
+    });
   }
 
   Future<void> _pickPhoto() async {
@@ -1018,10 +997,10 @@ class _EditPetSheetState extends State<_EditPetSheet> {
     final emoji = widget.pet.species == 'cat'
         ? '🐱'
         : widget.pet.species == 'dog'
-            ? '🐶'
-            : widget.pet.species == 'bird'
-                ? '🐦'
-                : '🐾';
+        ? '🐶'
+        : widget.pet.species == 'bird'
+        ? '🐦'
+        : '🐾';
     final hasPhoto = _photoBase64.isNotEmpty;
 
     return _BottomSheet(
@@ -1038,31 +1017,43 @@ class _EditPetSheetState extends State<_EditPetSheet> {
                     width: 80,
                     height: 80,
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.08),
+                      color: Vv2.primary.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(20),
                       image: hasPhoto
                           ? DecorationImage(
                               image: MemoryImage(
-                                  base64Decode(_photoBase64.split(',').last)),
-                              fit: BoxFit.cover)
+                                base64Decode(_photoBase64.split(',').last),
+                              ),
+                              fit: BoxFit.cover,
+                            )
                           : null,
                     ),
                     child: hasPhoto
                         ? null
                         : _pickingPhoto
-                            ? const CircularProgressIndicator(strokeWidth: 2)
-                            : Center(
-                                child: Text(emoji,
-                                    style: const TextStyle(fontSize: 32))),
+                        ? const CircularProgressIndicator(strokeWidth: 2)
+                        : Center(
+                            child: Text(
+                              emoji,
+                              style: const TextStyle(fontSize: 32),
+                            ),
+                          ),
                   ),
                   Positioned(
-                    bottom: 0, right: 0,
+                    bottom: 0,
+                    right: 0,
                     child: Container(
-                      width: 24, height: 24,
+                      width: 24,
+                      height: 24,
                       decoration: const BoxDecoration(
-                          color: AppColors.primary, shape: BoxShape.circle),
-                      child: const Icon(Icons.camera_alt,
-                          color: Colors.white, size: 13),
+                        color: Vv2.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const VvIcon(
+                        VvFn.camera,
+                        color: Colors.white,
+                        size: 13,
+                      ),
                     ),
                   ),
                 ],
@@ -1071,8 +1062,10 @@ class _EditPetSheetState extends State<_EditPetSheet> {
           ),
           const SizedBox(height: 6),
           const Center(
-            child: Text('Toque para alterar a foto',
-                style: TextStyle(fontSize: 11, color: AppColors.textLight)),
+            child: Text(
+              'Toque para alterar a foto',
+              style: TextStyle(fontSize: 11, color: Vv2.outline),
+            ),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -1093,12 +1086,13 @@ class _EditPetSheetState extends State<_EditPetSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                color: Vv2Pastel.cream,
+                border: Border.all(color: Vv2.pressedSurface),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.cake_outlined, color: AppColors.primary, size: 20),
+                  const VvIcon(VvFn.birthDate, color: Vv2.primary, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1107,35 +1101,40 @@ class _EditPetSheetState extends State<_EditPetSheet> {
                           : 'Mês e ano de nascimento',
                       style: TextStyle(
                         fontSize: 14,
-                        color: _birthYear != null ? AppColors.textDark : AppColors.textLight,
+                        color: _birthYear != null ? Vv2.text : Vv2.outline,
                       ),
                     ),
                   ),
                   if (_birthYear != null && _birthMonth != null) ...[
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
+                        color: Vv2.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         _calcAge(_birthYear!, _birthMonth!),
                         style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600),
+                          fontSize: 12,
+                          color: Vv2.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
-                  const Icon(Icons.chevron_right, color: AppColors.textLight, size: 20),
+                  const VvIcon(VvFn.forward, color: Vv2.outline, size: 20),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: () {
+          VvPillButton(
+            label: 'Salvar',
+            onTap: () {
               widget.controller.updatePet(
                 widget.pet,
                 _nameCtrl.text.trim(),
@@ -1145,8 +1144,9 @@ class _EditPetSheetState extends State<_EditPetSheet> {
                 photoBase64: _photoBase64,
               );
               Get.back();
-              Get.snackbar(
-                'Pronto!', 'Dados de ${_nameCtrl.text} atualizados.',
+              vvSnack(
+                'Pronto!',
+                'Dados de ${_nameCtrl.text} atualizados.',
                 snackPosition: SnackPosition.BOTTOM,
                 backgroundColor: AppColors.success,
                 colorText: Colors.white,
@@ -1155,7 +1155,6 @@ class _EditPetSheetState extends State<_EditPetSheet> {
                 duration: const Duration(seconds: 2),
               );
             },
-            child: const Text('Salvar'),
           ),
         ],
       ),
@@ -1169,35 +1168,28 @@ class _AddPetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => _showAddPet(context),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
+    return Material(
+      color: Vv2.pressedSurface,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: () => _showAddPet(context),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: Vv2.buttonMin),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const VvIcon(VvFn.add, color: Vv2.onPrimaryContainer, size: 22),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Adicionar pet',
+                  style: Vv2.t(16, 22, 700, color: Vv2.onPrimaryContainer),
+                ),
               ),
-              child: const Icon(Icons.add, color: AppColors.primary, size: 18),
-            ),
-            const SizedBox(width: 10),
-            const Text('Adicionar pet',
-                style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14)),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1235,8 +1227,18 @@ class _AddPetSheetState extends State<_AddPetSheet> {
   int? _birthMonth;
 
   static const _months = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+    'Janeiro',
+    'Fevereiro',
+    'Março',
+    'Abril',
+    'Maio',
+    'Junho',
+    'Julho',
+    'Agosto',
+    'Setembro',
+    'Outubro',
+    'Novembro',
+    'Dezembro',
   ];
 
   @override
@@ -1258,84 +1260,16 @@ class _AddPetSheetState extends State<_AddPetSheet> {
   }
 
   Future<void> _pickBirthDate() async {
-    final now = DateTime.now();
-    int selectedYear = _birthYear ?? now.year;
-    int selectedMonth = _birthMonth ?? now.month;
-
-    await showDialog(
-      context: context,
-      builder: (_) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: const Text('Mês e ano de nascimento',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Ano', style: TextStyle(fontWeight: FontWeight.w600)),
-                  Row(children: [
-                    IconButton(
-                      icon: const Icon(Icons.remove_circle_outline),
-                      onPressed: selectedYear > 2000 ? () => setS(() => selectedYear--) : null,
-                    ),
-                    Text('$selectedYear',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    IconButton(
-                      icon: const Icon(Icons.add_circle_outline),
-                      onPressed: selectedYear < now.year ? () => setS(() => selectedYear++) : null,
-                    ),
-                  ]),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: List.generate(12, (i) {
-                  final sel = selectedMonth == i + 1;
-                  final disabled = selectedYear == now.year && i + 1 > now.month;
-                  return GestureDetector(
-                    onTap: disabled ? null : () => setS(() => selectedMonth = i + 1),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: sel ? AppColors.primary : (disabled ? const Color(0xFFF3F4F6) : const Color(0xFFF9FAFB)),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: sel ? AppColors.primary : const Color(0xFFE5E7EB)),
-                      ),
-                      child: Text(
-                        _months[i].substring(0, 3),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: sel ? FontWeight.bold : FontWeight.normal,
-                          color: sel ? Colors.white : (disabled ? const Color(0xFFD1D5DB) : AppColors.textDark),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-              onPressed: () {
-                setState(() {
-                  _birthYear = selectedYear;
-                  _birthMonth = selectedMonth;
-                });
-                Navigator.pop(ctx);
-              },
-              child: const Text('Confirmar'),
-            ),
-          ],
-        ),
-      ),
+    final r = await showVvMonthYearPicker(
+      context,
+      year: _birthYear,
+      month: _birthMonth,
     );
+    if (r == null || !mounted) return;
+    setState(() {
+      _birthYear = r.$1;
+      _birthMonth = r.$2;
+    });
   }
 
   Future<void> _pickPhoto() async {
@@ -1352,223 +1286,208 @@ class _AddPetSheetState extends State<_AddPetSheet> {
     return _BottomSheet(
       title: 'Novo pet',
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Foto do pet
-            Center(
-              child: GestureDetector(
-                onTap: _pickingPhoto ? null : _pickPhoto,
-                child: Stack(
-                  children: [
-                    Container(
-                      width: 88,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.primary.withValues(alpha: 0.08),
-                        border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.3),
-                            width: 2),
-                        image: _photoBase64.isNotEmpty
-                            ? DecorationImage(
-                                image: MemoryImage(
-                                    base64Decode(_photoBase64.split(',').last)),
-                                fit: BoxFit.cover)
-                            : null,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Foto do pet
+          Center(
+            child: GestureDetector(
+              onTap: _pickingPhoto ? null : _pickPhoto,
+              child: Stack(
+                children: [
+                  Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Vv2.primary.withValues(alpha: 0.08),
+                      border: Border.all(
+                        color: Vv2.primary.withValues(alpha: 0.3),
+                        width: 2,
                       ),
-                      child: _photoBase64.isEmpty
-                          ? _pickingPhoto
-                              ? const CircularProgressIndicator(strokeWidth: 2)
-                              : const Icon(Icons.pets,
-                                  color: AppColors.primary, size: 36)
+                      image: _photoBase64.isNotEmpty
+                          ? DecorationImage(
+                              image: MemoryImage(
+                                base64Decode(_photoBase64.split(',').last),
+                              ),
+                              fit: BoxFit.cover,
+                            )
                           : null,
                     ),
-                    Positioned(
-                      bottom: 0, right: 0,
-                      child: Container(
-                        width: 26, height: 26,
-                        decoration: const BoxDecoration(
-                            color: AppColors.primary, shape: BoxShape.circle),
-                        child: const Icon(Icons.camera_alt,
-                            color: Colors.white, size: 14),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Center(
-              child: Text('Foto do pet (opcional)',
-                  style: TextStyle(fontSize: 12, color: AppColors.textLight)),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nameCtrl,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Nome do pet'),
-            ),
-            const SizedBox(height: 14),
-            const Text('Espécie',
-                style: TextStyle(fontSize: 13, color: AppColors.textMedium)),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (final s in [
-                  ('dog', '🐶 Cão'),
-                  ('cat', '🐱 Gato'),
-                  ('bird', '🐦 Ave'),
-                  ('other', '🐾 Outro'),
-                ])
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _species = s.$1),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            color: _species == s.$1 ? AppColors.primary : Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                                color: _species == s.$1
-                                    ? AppColors.primary
-                                    : const Color(0xFFE5E7EB)),
-                          ),
-                          child: Text(s.$2,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: _species == s.$1
-                                      ? Colors.white
-                                      : AppColors.textDark)),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _breedCtrl,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Raça'),
-            ),
-            const SizedBox(height: 14),
-            GestureDetector(
-              onTap: _pickBirthDate,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.cake_outlined, color: AppColors.primary, size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _birthYear != null && _birthMonth != null
-                            ? '${_months[_birthMonth! - 1]} de $_birthYear'
-                            : 'Mês e ano de nascimento',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: _birthYear != null ? AppColors.textDark : AppColors.textLight,
-                        ),
-                      ),
-                    ),
-                    if (_birthYear != null && _birthMonth != null) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          _calcAge(_birthYear!, _birthMonth!),
-                          style: const TextStyle(
-                              fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                    const Icon(Icons.chevron_right, color: AppColors.textLight, size: 20),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text('Sexo',
-                style: TextStyle(fontSize: 13, color: AppColors.textMedium)),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                for (final sx in ['Macho', 'Fêmea'])
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _sex = sx),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            color: _sex == sx ? AppColors.primary : Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                                color: _sex == sx
-                                    ? AppColors.primary
-                                    : const Color(0xFFE5E7EB)),
-                          ),
-                          child: Text(sx,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: _sex == sx
-                                      ? Colors.white
-                                      : AppColors.textDark)),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            GestureDetector(
-              onTap: () => setState(() => _castrated = !_castrated),
-              child: Row(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: _castrated ? AppColors.primary : Colors.white,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                          color: _castrated
-                              ? AppColors.primary
-                              : const Color(0xFFD1D5DB),
-                          width: 2),
-                    ),
-                    child: _castrated
-                        ? const Icon(Icons.check, size: 14, color: Colors.white)
+                    child: _photoBase64.isEmpty
+                        ? _pickingPhoto
+                              ? const CircularProgressIndicator(strokeWidth: 2)
+                              : const VvIcon(
+                                  VvFn.petFallback,
+                                  color: Vv2.primary,
+                                  size: 36,
+                                )
                         : null,
                   ),
-                  const SizedBox(width: 10),
-                  const Text('Castrado/a',
-                      style: TextStyle(fontSize: 14, color: AppColors.textDark)),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: const BoxDecoration(
+                        color: Vv2.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const VvIcon(
+                        VvFn.camera,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                if (_nameCtrl.text.trim().isEmpty) return;
-                widget.controller.addPet(PetProfile(
+          ),
+          const SizedBox(height: 8),
+          const Center(
+            child: Text(
+              'Foto do pet (opcional)',
+              style: TextStyle(fontSize: 12, color: Vv2.outline),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _Field(
+            ctrl: _nameCtrl,
+            label: 'Nome do pet',
+            hint: 'Como ele se chama',
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 14),
+          Text('Espécie', style: Vv2.t(15, 20, 700, color: Vv2.text)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in [
+                ('dog', 'Cão'),
+                ('cat', 'Gato'),
+                ('bird', 'Ave'),
+                ('other', 'Outro'),
+              ])
+                _ChoicePill(
+                  label: s.$2,
+                  selected: _species == s.$1,
+                  leading: s.$1 == 'other'
+                      ? null
+                      : VvIcon.species(s.$1, s.$2,
+                          size: 22, color: Vv2.primary),
+                  onTap: () => setState(() => _species = s.$1),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _Field(
+            ctrl: _breedCtrl,
+            label: 'Raça',
+            hint: 'Sem raça definida',
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 14),
+          GestureDetector(
+            onTap: _pickBirthDate,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              decoration: BoxDecoration(
+                color: Vv2Pastel.cream,
+                border: Border.all(color: Vv2.pressedSurface),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const VvIcon(VvFn.birthDate, color: Vv2.primary, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _birthYear != null && _birthMonth != null
+                          ? '${_months[_birthMonth! - 1]} de $_birthYear'
+                          : 'Mês e ano de nascimento',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: _birthYear != null ? Vv2.text : Vv2.outline,
+                      ),
+                    ),
+                  ),
+                  if (_birthYear != null && _birthMonth != null) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Vv2.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _calcAge(_birthYear!, _birthMonth!),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Vv2.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const VvIcon(VvFn.forward, color: Vv2.outline, size: 20),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text('Sexo', style: Vv2.t(15, 20, 700, color: Vv2.text)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final sx in ['Macho', 'Fêmea']) ...[
+                Expanded(
+                  child: _ChoicePill(
+                    label: sx,
+                    selected: _sex == sx,
+                    onTap: () => setState(() => _sex = sx),
+                  ),
+                ),
+                if (sx == 'Macho') const SizedBox(width: 8),
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          MergeSemantics(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(Vv2.rControl),
+              onTap: () => setState(() => _castrated = !_castrated),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+                child: Row(
+                  children: [
+                    Checkbox(
+                      value: _castrated,
+                      activeColor: Vv2.primary,
+                      side: const BorderSide(
+                          color: Vv2.onPrimaryContainer, width: 1.5),
+                      onChanged: (v) =>
+                          setState(() => _castrated = v ?? false),
+                    ),
+                    Text('Castrado/a',
+                        style: Vv2.t(15, 20, 600, color: Vv2.text)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          VvPillButton(
+            label: 'Adicionar pet',
+            onTap: () {
+              if (_nameCtrl.text.trim().isEmpty) return;
+              widget.controller.addPet(
+                PetProfile(
                   name: _nameCtrl.text.trim(),
                   species: _species,
                   breed: _breedCtrl.text.trim().isEmpty
@@ -1579,133 +1498,82 @@ class _AddPetSheetState extends State<_AddPetSheet> {
                   sex: _sex,
                   castrated: _castrated,
                   photoBase64: _photoBase64,
-                ));
-                Get.back();
-                Get.snackbar(
-                  'Pronto!', '${_nameCtrl.text} adicionado com sucesso!',
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: AppColors.success,
-                  colorText: Colors.white,
-                  margin: const EdgeInsets.all(16),
-                  borderRadius: 12,
-                  duration: const Duration(seconds: 2),
-                );
-              },
-              child: const Text('Adicionar pet'),
-            ),
-          ],
-        ),
+                ),
+              );
+              Get.back();
+              vvSnack(
+                'Pronto!',
+                '${_nameCtrl.text} adicionado com sucesso!',
+                snackPosition: SnackPosition.BOTTOM,
+                backgroundColor: AppColors.success,
+                colorText: Colors.white,
+                margin: const EdgeInsets.all(16),
+                borderRadius: 12,
+                duration: const Duration(seconds: 2),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
 
 // ─── Consultation Card ────────────────────────────────────────────────────────
 
-
 class _ConsultationCard extends StatelessWidget {
   final ConsultationHistory item;
   const _ConsultationCard({required this.item});
 
-  Widget _buildPetPhoto(String photo) {
-    ImageProvider? img;
-    if (photo.isNotEmpty) {
-      try {
-        img = MemoryImage(base64Decode(
-            photo.contains(',') ? photo.split(',').last : photo));
-      } catch (_) {}
-    }
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.1),
-        shape: BoxShape.circle,
-        image: img != null
-            ? DecorationImage(image: img, fit: BoxFit.cover)
-            : null,
-      ),
-      child: img == null
-          ? const Icon(Icons.pets, color: AppColors.primary, size: 22)
-          : null,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isCompleted = item.status == 'completed';
-    final isCancelled = item.status == 'cancelled' || item.status == 'rejected';
-    final isConfirmed = item.status == 'confirmed';
-    final statusColor = isCompleted
-        ? AppColors.success
-        : isCancelled
-            ? AppColors.error
-            : isConfirmed
-                ? const Color(0xFF1A73E8)
-                : AppColors.warning;
-    final statusLabel = isCompleted
-        ? 'Concluída'
-        : isCancelled
-            ? (item.status == 'rejected' && !item.cancelledByTutor && !item.tutorTimedOut ? 'Recusada' : item.tutorTimedOut ? 'Encerrada' : 'Cancelada')
-            : isConfirmed
-                ? 'Confirmada'
-                : 'Aguardando';
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: AppColors.cardShadow,
-              blurRadius: 8,
-              offset: const Offset(0, 2))
-        ],
-      ),
-      child: Row(
-        children: [
-          _buildPetPhoto(item.petPhotoBase64),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final st = ConsultaStatus.of(item);
+    final quando =
+        '${item.date}${item.time.isNotEmpty ? ' · ${item.time}' : ''}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Get.toNamed(Routes.consultaDetail, arguments: item),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+            child: Row(
               children: [
-                Text(item.vetName,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: AppColors.textDark)),
-                const SizedBox(height: 2),
-                Text(item.petName.isNotEmpty ? '${item.petName} · ${item.specialty}' : item.specialty,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textMedium)),
-                const SizedBox(height: 4),
-                Row(children: [
-                  const Icon(Icons.calendar_today,
-                      size: 11, color: AppColors.textLight),
-                  const SizedBox(width: 4),
-                  Text('${item.date}${item.time.isNotEmpty ? ' · ${item.time}' : ''}',
-                      style: const TextStyle(
-                          fontSize: 11, color: AppColors.textLight)),
-                ]),
+                ConsultaPetAvatar(
+                  photo: item.petPhotoBase64,
+                  petCount: item.petCount,
+                  species: item.petSpecies,
+                  size: 48,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.vetName, style: Vv2.t(16, 22, 700)),
+                      Text(
+                        item.petName.isNotEmpty
+                            ? '${item.petName} · ${item.specialty}'
+                            : item.specialty,
+                        style: Vv2.t(14, 20, 400, color: Vv2.textSecondary),
+                      ),
+                      Text(
+                        quando,
+                        style: Vv2.t(14, 20, 600, color: Vv2.textSecondary),
+                      ),
+                      const SizedBox(height: 6),
+                      ConsultaStatusPill(st),
+                    ],
+                  ),
+                ),
+                const VvIcon(VvFn.forward, size: 20, color: Vv2.outline),
               ],
             ),
           ),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(statusLabel,
-                style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: statusColor)),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1718,40 +1586,30 @@ class _SettingsList extends StatelessWidget {
   const _SettingsList({required this.controller});
 
   static const _items = [
-    (Icons.person_outline,         'Editar perfil',           'edit'),
-    (Icons.notifications_outlined, 'Notificações',            'notifications'),
-    (Icons.location_on_outlined,   'Endereços salvos',        'addresses'),
-    (Icons.payment_outlined,       'Métodos de pagamento',    'payment'),
-    (Icons.help_outline,           'Ajuda e suporte',         'help'),
-    (Icons.privacy_tip_outlined,   'Privacidade',             'privacy'),
-    (Icons.description_outlined,   'Termos de Uso',           'terms'),
+    (VvFn.user, 'Editar perfil', 'edit'),
+    (VvFn.notifications, 'Notificações', 'notifications'),
+    (VvFn.location, 'Endereços salvos', 'addresses'),
+    (VvFn.card, 'Métodos de pagamento', 'payment'),
+    (VvFn.help, 'Ajuda e suporte', 'help'),
+    (VvFn.privacy, 'Privacidade', 'privacy'),
+    (VvFn.terms, 'Termos de Uso', 'terms'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-              color: AppColors.cardShadow,
-              blurRadius: 8,
-              offset: const Offset(0, 2))
-        ],
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: Vv2.cardShadow,
       ),
       child: Column(
-        children: _items.indexed.map(((int, (IconData, String, String)) e) {
+        children: _items.indexed.map(((int, (VvFn, String, String)) e) {
           final (i, (icon, label, action)) = e;
           return Column(
             children: [
-              ListTile(
-                leading: Icon(icon, color: AppColors.primary, size: 20),
-                title: Text(label,
-                    style: const TextStyle(
-                        fontSize: 14, color: AppColors.textDark)),
-                trailing: const Icon(Icons.arrow_forward_ios,
-                    size: 13, color: AppColors.textLight),
+              InkWell(
                 onTap: () {
                   switch (action) {
                     case 'edit':
@@ -1770,9 +1628,41 @@ class _SettingsList extends StatelessWidget {
                       Get.to(() => const TermsView(readOnly: true));
                   }
                 },
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 60),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          color: Vv2.pressedSurface,
+                          shape: BoxShape.circle,
+                        ),
+                        child: VvIcon(
+                          icon,
+                          color: Vv2.onPrimaryContainer,
+                          size: 21,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(child: Text(label, style: Vv2.t(16, 22, 600))),
+                      const VvIcon(VvFn.forward, size: 20, color: Vv2.outline),
+                    ],
+                  ),
+                ),
               ),
               if (i < _items.length - 1)
-                const Divider(height: 1, indent: 56, endIndent: 16),
+                const Divider(
+                  height: 1,
+                  indent: 68,
+                  endIndent: 14,
+                  color: Vv2.divider,
+                ),
             ],
           );
         }).toList(),
@@ -1781,12 +1671,9 @@ class _SettingsList extends StatelessWidget {
   }
 
   void _showEditProfile(BuildContext context) {
-    final nameCtrl =
-        TextEditingController(text: controller.userName.value);
-    final emailCtrl =
-        TextEditingController(text: controller.userEmail.value);
-    final phoneCtrl =
-        TextEditingController(text: controller.userPhone.value);
+    final nameCtrl = TextEditingController(text: controller.userName.value);
+    final emailCtrl = TextEditingController(text: controller.userEmail.value);
+    final phoneCtrl = TextEditingController(text: controller.userPhone.value);
 
     showModalBottomSheet(
       context: context,
@@ -1800,16 +1687,18 @@ class _SettingsList extends StatelessWidget {
               controller: nameCtrl,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                  labelText: 'Nome completo',
-                  prefixIcon: Icon(Icons.person_outline)),
+                labelText: 'Nome completo',
+                prefixIcon: VvIcon(VvFn.user),
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: emailCtrl,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
-                  labelText: 'E-mail',
-                  prefixIcon: Icon(Icons.email_outlined)),
+                labelText: 'E-mail',
+                prefixIcon: VvIcon(VvFn.email),
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -1817,30 +1706,33 @@ class _SettingsList extends StatelessWidget {
               keyboardType: TextInputType.phone,
               inputFormatters: [_PhoneMaskFormatter()],
               decoration: const InputDecoration(
-                  labelText: 'Celular',
-                  hintText: '(21) 9 9999-9999',
-                  prefixIcon: Icon(Icons.phone_outlined)),
+                labelText: 'Celular',
+                hintText: '(21) 9 9999-9999',
+                prefixIcon: VvIcon(VvFn.phone),
+              ),
             ),
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () async {
+            VvPillButton(
+              label: 'Salvar alterações',
+              onTap: () async {
                 await controller.updateProfile(
                   name: nameCtrl.text.trim(),
                   email: emailCtrl.text.trim(),
                   phone: phoneCtrl.text.trim(),
                 );
                 Get.back();
-                Get.snackbar('Pronto!', 'Perfil atualizado!',
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: AppColors.success,
-                    colorText: Colors.white,
-                    margin: const EdgeInsets.all(16),
-                    borderRadius: 12,
-                    duration: const Duration(seconds: 2),
-                    icon: const Icon(Icons.check_circle_outline,
-                        color: Colors.white));
+                vvSnack(
+                  'Pronto!',
+                  'Perfil atualizado!',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: AppColors.success,
+                  colorText: Colors.white,
+                  margin: const EdgeInsets.all(16),
+                  borderRadius: 12,
+                  duration: const Duration(seconds: 2),
+                  icon: const VvIcon(VvFn.success, color: Colors.white),
+                );
               },
-              child: const Text('Salvar alterações'),
             ),
           ],
         ),
@@ -1852,10 +1744,8 @@ class _SettingsList extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (_) => _BottomSheet(
-        title: 'Notificações',
-        child: _NotificationsSheet(),
-      ),
+      builder: (_) =>
+          _BottomSheet(title: 'Notificações', child: _NotificationsSheet()),
     );
   }
 
@@ -1886,7 +1776,7 @@ class _SettingsList extends StatelessWidget {
         child: Column(
           children: [
             _HelpTile(
-              icon: Icons.email_outlined,
+              icon: VvFn.email,
               title: 'Enviar e-mail',
               subtitle: 'suporte@vetvem.com.br',
               onTap: () async {
@@ -1898,9 +1788,9 @@ class _SettingsList extends StatelessWidget {
                 await launchUrl(uri);
               },
             ),
-            const Divider(height: 1),
+            const SizedBox(height: 8),
             _HelpTile(
-              icon: Icons.quiz_outlined,
+              icon: VvFn.faq,
               title: 'Perguntas frequentes',
               subtitle: 'Respostas para as dúvidas mais comuns',
               onTap: () {
@@ -1916,18 +1806,30 @@ class _SettingsList extends StatelessWidget {
 
   void _showFaq(BuildContext context) {
     const faqs = [
-      ('Como agendar uma consulta?',
-          'Na tela "Buscar", escolha um veterinário e toque em "Agendar consulta". Selecione seu pet, data e horário, e confirme o pagamento.'),
-      ('Posso cancelar um agendamento?',
-          'Sim. Na aba "Consultas", toque em "Cancelar" e fale com o suporte por e-mail. Cancelamentos depois do pagamento são analisados caso a caso. Se o profissional recusar ou não responder, o valor é estornado automaticamente.'),
-      ('Como cadastrar um pet?',
-          'No seu Perfil, toque em "+ Adicionar pet" e preencha os dados do seu animal.'),
-      ('O veterinário vai até minha casa?',
-          'Sim! O VetVem é um serviço de atendimento domiciliar. O profissional vai até o endereço informado no agendamento.'),
-      ('Como funciona o pagamento?',
-          'Aceitamos Pix e cartão de crédito. O pagamento é feito ao solicitar o agendamento. O profissional tem até 3 horas para confirmar e, se recusar ou não responder, o valor é estornado automaticamente.'),
-      ('Posso avaliar o veterinário?',
-          'Após a conclusão da consulta, você receberá uma notificação para avaliar o atendimento.'),
+      (
+        'Como agendar uma consulta?',
+        'Na tela "Buscar", escolha um veterinário e toque em "Agendar consulta". Selecione seu pet, data e horário, e confirme o pagamento.',
+      ),
+      (
+        'Posso cancelar um agendamento?',
+        'Sim. Na aba "Consultas", toque em "Cancelar" e fale com o suporte por e-mail. Cancelamentos depois do pagamento são analisados caso a caso. Se o profissional recusar ou não responder, o valor é estornado automaticamente.',
+      ),
+      (
+        'Como cadastrar um pet?',
+        'No seu Perfil, toque em "+ Adicionar pet" e preencha os dados do seu animal.',
+      ),
+      (
+        'O veterinário vai até minha casa?',
+        'Sim! O VetVem é um serviço de atendimento domiciliar. O profissional vai até o endereço informado no agendamento.',
+      ),
+      (
+        'Como funciona o pagamento?',
+        'Aceitamos Pix e cartão de crédito. O pagamento é feito ao solicitar o agendamento. O profissional tem até 3 horas para confirmar e, se recusar ou não responder, o valor é estornado automaticamente.',
+      ),
+      (
+        'Posso avaliar o veterinário?',
+        'Após a conclusão da consulta, você receberá uma notificação para avaliar o atendimento.',
+      ),
     ];
 
     showModalBottomSheet(
@@ -1939,31 +1841,50 @@ class _SettingsList extends StatelessWidget {
         maxChildSize: 0.95,
         builder: (_, scroll) => Container(
           decoration: const BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            color: Vv2.surface,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(Vv2.rOverlay),
+            ),
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 12),
-              Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB),
-                    borderRadius: BorderRadius.circular(2)),
+              const SizedBox(height: 10),
+              Center(
+                child: Container(
+                  width: 32,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Vv2.brand,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Vv2.gutter),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    'Perguntas frequentes',
+                    style: Vv2.t(22, 28, 700),
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
-              const Text('Perguntas frequentes',
-                  style: TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.w700,
-                      color: AppColors.textDark)),
-              const SizedBox(height: 12),
               Expanded(
                 child: ListView.separated(
                   controller: scroll,
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                  padding: const EdgeInsets.fromLTRB(
+                    Vv2.gutter,
+                    0,
+                    Vv2.gutter,
+                    32,
+                  ),
                   itemCount: faqs.length,
-                  separatorBuilder: (context2, i2) => const SizedBox(height: 10),
-                  itemBuilder: (context2, i) => _FaqItem(q: faqs[i].$1, a: faqs[i].$2),
+                  separatorBuilder: (context2, i2) => const SizedBox(height: 8),
+                  itemBuilder: (context2, i) =>
+                      _FaqItem(q: faqs[i].$1, a: faqs[i].$2),
                 ),
               ),
             ],
@@ -1974,71 +1895,27 @@ class _SettingsList extends StatelessWidget {
   }
 
   void _showPrivacy(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => DraggableScrollableSheet(
-        initialChildSize: 0.7,
-        maxChildSize: 0.9,
-        builder: (_, scroll) => Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40, height: 4,
-                  decoration: BoxDecoration(
-                      color: const Color(0xFFE5E7EB),
-                      borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text('Privacidade',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700,
-                      color: AppColors.textDark)),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView(
-                  controller: scroll,
-                  children: const [
-                    Text('Coleta de dados',
-                        style: TextStyle(fontWeight: FontWeight.w700,
-                            color: AppColors.textDark)),
-                    SizedBox(height: 8),
-                    Text(
-                      'Coletamos apenas os dados necessários para o funcionamento do app: nome, e-mail, telefone e localização aproximada para encontrar veterinários próximos.',
-                      style: TextStyle(fontSize: 13, color: AppColors.textMedium, height: 1.6),
-                    ),
-                    SizedBox(height: 16),
-                    Text('Compartilhamento',
-                        style: TextStyle(fontWeight: FontWeight.w700,
-                            color: AppColors.textDark)),
-                    SizedBox(height: 8),
-                    Text(
-                      'Seus dados são compartilhados apenas com o veterinário agendado, exclusivamente para fins do atendimento.',
-                      style: TextStyle(fontSize: 13, color: AppColors.textMedium, height: 1.6),
-                    ),
-                    SizedBox(height: 16),
-                    Text('Exclusão de dados',
-                        style: TextStyle(fontWeight: FontWeight.w700,
-                            color: AppColors.textDark)),
-                    SizedBox(height: 8),
-                    Text(
-                      'Você pode solicitar a exclusão da sua conta e de todos os dados a qualquer momento pelo suporte.',
-                      style: TextStyle(fontSize: 13, color: AppColors.textMedium, height: 1.6),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+    const sections = [
+      (
+        'Coleta de dados',
+        'Coletamos apenas os dados necessários para o funcionamento do app: nome, e-mail, telefone e localização aproximada para encontrar veterinários próximos.',
+      ),
+      (
+        'Compartilhamento',
+        'Seus dados são compartilhados apenas com o veterinário agendado, exclusivamente para fins do atendimento.',
+      ),
+      (
+        'Exclusão de dados',
+        'Você pode solicitar a exclusão da sua conta e de todos os dados a qualquer momento pelo suporte.',
+      ),
+    ];
+    showVvSheet(
+      context,
+      (_) => VvSheet(
+        title: 'Privacidade',
+        children: [
+          for (final (t, body) in sections) VvInfoCard(label: t, value: body),
+        ],
       ),
     );
   }
@@ -2069,8 +1946,14 @@ class _SettingsList extends StatelessWidget {
 class AddAddressSheet extends StatefulWidget {
   final ProfileController controller;
   final SavedAddress? existing; // != null: editando um endereço salvo
-  final void Function(SavedAddress saved)? onSaved; // ex.: selecionar o endereço no agendamento
-  const AddAddressSheet({super.key, required this.controller, this.existing, this.onSaved});
+  final void Function(SavedAddress saved)?
+  onSaved; // ex.: selecionar o endereço no agendamento
+  const AddAddressSheet({
+    super.key,
+    required this.controller,
+    this.existing,
+    this.onSaved,
+  });
   @override
   State<AddAddressSheet> createState() => AddAddressSheetState();
 }
@@ -2109,8 +1992,11 @@ class AddAddressSheetState extends State<AddAddressSheet> {
     try {
       final result = await lookupCep(digits);
       if (result == null) {
-        Get.snackbar('CEP não encontrado', 'Verifique o CEP informado.',
-            snackPosition: SnackPosition.TOP);
+        vvSnack(
+          'CEP não encontrado',
+          'Verifique o CEP informado.',
+          snackPosition: SnackPosition.TOP,
+        );
         return;
       }
       setState(() {
@@ -2120,9 +2006,11 @@ class AddAddressSheetState extends State<AddAddressSheet> {
         _state.text = result.state;
       });
     } catch (_) {
-      Get.snackbar('Sem conexão',
-          'Não foi possível buscar o CEP. Preencha o endereço manualmente.',
-          snackPosition: SnackPosition.TOP);
+      vvSnack(
+        'Sem conexão',
+        'Não foi possível buscar o CEP. Preencha o endereço manualmente.',
+        snackPosition: SnackPosition.TOP,
+      );
     } finally {
       if (mounted) setState(() => _loadingCep = false);
     }
@@ -2130,7 +2018,15 @@ class AddAddressSheetState extends State<AddAddressSheet> {
 
   @override
   void dispose() {
-    for (final c in [_cep, _street, _number, _complement, _neighborhood, _city, _state]) {
+    for (final c in [
+      _cep,
+      _street,
+      _number,
+      _complement,
+      _neighborhood,
+      _city,
+      _state,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -2138,47 +2034,49 @@ class AddAddressSheetState extends State<AddAddressSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(24, 12, 24, 32 + bottom),
-      child: SingleChildScrollView(
-        child: Column(
+    return VvSheet(
+      title: 'Adicionar endereço',
+      children: [
+        Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(child: Container(width: 40, height: 4,
-                decoration: BoxDecoration(color: const Color(0xFFE5E7EB),
-                    borderRadius: BorderRadius.circular(2)))),
-            const SizedBox(height: 20),
-            const Text('Adicionar endereço',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700,
-                    color: AppColors.textDark)),
-            const SizedBox(height: 20),
             // Label chips
-            Row(children: ['Casa', 'Trabalho', 'Outro'].map((l) {
-              final sel = l == _label;
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: GestureDetector(
-                  onTap: () => setState(() => _label = l),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: sel ? AppColors.primary : const Color(0xFFF3F4F6),
-                      borderRadius: BorderRadius.circular(20),
+            Row(
+              children: ['Casa', 'Trabalho', 'Outro'].map((l) {
+                final sel = l == _label;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _label = l),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      constraints: const BoxConstraints(minHeight: 40),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        color: sel ? Vv2.primary : Vv2Pastel.cream,
+                        borderRadius: BorderRadius.circular(Vv2.rPill),
+                        border: Border.all(
+                          color: sel ? Vv2.primary : Vv2.pressedSurface,
+                        ),
+                      ),
+                      child: Text(
+                        l,
+                        style: Vv2.t(
+                          14,
+                          20,
+                          700,
+                          color: sel ? Colors.white : Vv2.textSecondary,
+                        ),
+                      ),
                     ),
-                    child: Text(l, style: TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600,
-                        color: sel ? Colors.white : AppColors.textMedium)),
                   ),
-                ),
-              );
-            }).toList()),
+                );
+              }).toList(),
+            ),
             const SizedBox(height: 16),
             _Field(
               ctrl: _cep,
@@ -2190,37 +2088,72 @@ class AddAddressSheetState extends State<AddAddressSheet> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2))
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : null,
             ),
             const SizedBox(height: 12),
             _Field(ctrl: _street, label: 'Rua / Avenida', hint: 'Nome da rua'),
             const SizedBox(height: 12),
-            Row(children: [
-              Expanded(flex: 2, child: _Field(ctrl: _number, label: 'Número',
-                  hint: '123', keyboard: TextInputType.number)),
-              const SizedBox(width: 12),
-              Expanded(flex: 3, child: _Field(ctrl: _complement,
-                  label: 'Complemento', hint: 'Apto, Bloco...')),
-            ]),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: _Field(
+                    ctrl: _number,
+                    label: 'Número',
+                    hint: '123',
+                    keyboard: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 3,
+                  child: _Field(
+                    ctrl: _complement,
+                    label: 'Complemento',
+                    hint: 'Apto, Bloco...',
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 12),
-            _Field(ctrl: _neighborhood, label: 'Bairro', hint: 'Nome do bairro'),
+            _Field(
+              ctrl: _neighborhood,
+              label: 'Bairro',
+              hint: 'Nome do bairro',
+            ),
             const SizedBox(height: 12),
-            Row(children: [
-              Expanded(flex: 3, child: _Field(ctrl: _city, label: 'Cidade',
-                  hint: 'Rio de Janeiro')),
-              const SizedBox(width: 12),
-              Expanded(flex: 1, child: _Field(ctrl: _state, label: 'UF',
-                  hint: 'RJ')),
-            ]),
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: _Field(
+                    ctrl: _city,
+                    label: 'Cidade',
+                    hint: 'Rio de Janeiro',
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 1,
+                  child: _Field(ctrl: _state, label: 'UF', hint: 'RJ'),
+                ),
+              ],
+            ),
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                if (_street.text.trim().isEmpty || _number.text.trim().isEmpty) {
-                  Get.snackbar('Campo obrigatório', 'Preencha rua e número',
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: AppColors.error,
-                      colorText: Colors.white);
+            VvPillButton(
+              label: 'Salvar endereço',
+              onTap: () {
+                if (_street.text.trim().isEmpty ||
+                    _number.text.trim().isEmpty) {
+                  vvSnack(
+                    'Campo obrigatório',
+                    'Preencha rua e número',
+                    snackPosition: SnackPosition.BOTTOM,
+                    backgroundColor: AppColors.error,
+                    colorText: Colors.white,
+                  );
                   return;
                 }
                 final saved = SavedAddress(
@@ -2240,16 +2173,20 @@ class AddAddressSheetState extends State<AddAddressSheet> {
                 }
                 widget.onSaved?.call(saved);
                 Get.back();
-                Get.snackbar('Endereço salvo', widget.existing != null ? '$_label atualizado com sucesso' : '$_label adicionado com sucesso',
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: AppColors.success,
-                    colorText: Colors.white);
+                vvSnack(
+                  'Endereço salvo',
+                  widget.existing != null
+                      ? '$_label atualizado com sucesso'
+                      : '$_label adicionado com sucesso',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: AppColors.success,
+                  colorText: Colors.white,
+                );
               },
-              child: const Text('Salvar endereço'),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -2271,87 +2208,115 @@ class _AddCardSheetState extends State<_AddCardSheet> {
 
   @override
   void dispose() {
-    for (final c in [_number, _holder, _expiry, _cvv]) { c.dispose(); }
+    for (final c in [_number, _holder, _expiry, _cvv]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(24, 12, 24, 32 + bottom),
-      child: SingleChildScrollView(
-        child: Column(
+    return VvSheet(
+      title: 'Adicionar cartão',
+      children: [
+        Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(child: Container(width: 40, height: 4,
-                decoration: BoxDecoration(color: const Color(0xFFE5E7EB),
-                    borderRadius: BorderRadius.circular(2)))),
-            const SizedBox(height: 20),
-            const Text('Adicionar cartão',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700,
-                    color: AppColors.textDark)),
-            const SizedBox(height: 20),
-            _Field(ctrl: _number, label: 'Número do cartão',
-                hint: '0000 0000 0000 0000', keyboard: TextInputType.number,
-                inputFormatters: [_CardNumberFmt()]),
+            _Field(
+              ctrl: _number,
+              label: 'Número do cartão',
+              hint: '0000 0000 0000 0000',
+              keyboard: TextInputType.number,
+              inputFormatters: [_CardNumberFmt()],
+            ),
             const SizedBox(height: 12),
-            _Field(ctrl: _holder, label: 'Nome no cartão',
-                hint: 'Como está no cartão',
-                textCapitalization: TextCapitalization.characters),
+            _Field(
+              ctrl: _holder,
+              label: 'Nome no cartão',
+              hint: 'Como está no cartão',
+              textCapitalization: TextCapitalization.characters,
+            ),
             const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: _Field(ctrl: _expiry, label: 'Validade',
-                  hint: 'MM/AA', keyboard: TextInputType.number,
-                  inputFormatters: [_ExpiryFmt()])),
-              const SizedBox(width: 12),
-              Expanded(child: _Field(ctrl: _cvv, label: 'CVV',
-                  hint: '•••', keyboard: TextInputType.number,
-                  obscure: true)),
-            ]),
+            Builder(
+              builder: (context) {
+                final expiry = _Field(
+                  ctrl: _expiry,
+                  label: 'Validade',
+                  hint: 'MM/AA',
+                  keyboard: TextInputType.number,
+                  inputFormatters: [_ExpiryFmt()],
+                );
+                final cvv = _Field(
+                  ctrl: _cvv,
+                  label: 'CVV',
+                  hint: '•••',
+                  keyboard: TextInputType.number,
+                  obscure: true,
+                );
+                // Texto ampliado (130%): Validade e CVV um embaixo do outro.
+                if (MediaQuery.textScalerOf(context).scale(10) > 12.5) {
+                  return Column(
+                    children: [expiry, const SizedBox(height: 12), cvv],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: expiry),
+                    const SizedBox(width: 12),
+                    Expanded(child: cvv),
+                  ],
+                );
+              },
+            ),
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
+            VvPillButton(
+              label: 'Salvar cartão',
+              onTap: () {
                 final digits = _number.text.replaceAll(RegExp(r'\D'), '');
                 if (digits.length < 16) {
-                  Get.snackbar('Erro', 'Número do cartão inválido',
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: AppColors.error,
-                      colorText: Colors.white);
+                  vvSnack(
+                    'Erro',
+                    'Número do cartão inválido',
+                    snackPosition: SnackPosition.BOTTOM,
+                    backgroundColor: AppColors.error,
+                    colorText: Colors.white,
+                  );
                   return;
                 }
                 if (_holder.text.trim().isEmpty) {
-                  Get.snackbar('Erro', 'Informe o nome no cartão',
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: AppColors.error,
-                      colorText: Colors.white);
+                  vvSnack(
+                    'Erro',
+                    'Informe o nome no cartão',
+                    snackPosition: SnackPosition.BOTTOM,
+                    backgroundColor: AppColors.error,
+                    colorText: Colors.white,
+                  );
                   return;
                 }
                 final last4 = digits.substring(digits.length - 4);
                 final brand = ProfileController.detectBrand(digits);
-                widget.controller.addCard(SavedCard(
-                  holderName: _holder.text.trim().toUpperCase(),
-                  lastFour: last4,
-                  expiry: _expiry.text,
-                  brand: brand,
-                ));
+                widget.controller.addCard(
+                  SavedCard(
+                    holderName: _holder.text.trim().toUpperCase(),
+                    lastFour: last4,
+                    expiry: _expiry.text,
+                    brand: brand,
+                  ),
+                );
                 Get.back();
-                Get.snackbar('Cartão salvo',
-                    '$brand •••• $last4 adicionado',
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: AppColors.success,
-                    colorText: Colors.white);
+                vvSnack(
+                  'Cartão salvo',
+                  '$brand •••• $last4 adicionado',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: AppColors.success,
+                  colorText: Colors.white,
+                );
               },
-              child: const Text('Salvar cartão'),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -2367,61 +2332,71 @@ class _AddressesSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return _BottomSheet(
       title: 'Endereços salvos',
-      child: Obx(() => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...controller.addresses.map((a) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _InfoTile(
-                    icon: a.label == 'Casa'
-                        ? Icons.home_outlined
+      child: Obx(
+        () => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...controller.addresses.map(
+              (a) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: VvInfoCard(
+                  leading: _IconBubble(
+                    a.label == 'Casa'
+                        ? VvFn.addressHome
                         : a.label == 'Trabalho'
-                            ? Icons.business_outlined
-                            : Icons.location_on_outlined,
-                    label: a.label,
-                    value: a.fullLine,
+                        ? VvFn.addressWork
+                        : VvFn.location,
+                  ),
+                  label: a.label,
+                  value: a.fullLine,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _CircleAction(
+                        tooltip: 'Editar endereço ${a.label}',
+                        label: 'Editar',
+                        onTap: () {
+                          Navigator.pop(context);
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => AddAddressSheet(
+                              controller: controller,
+                              existing: a,
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(width: 4),
+                      _CircleAction(
+                        tooltip: 'Excluir endereço ${a.label}',
+                        icon: VvFn.delete,
+                        onTap: () => controller.removeAddress(a),
+                      ),
+                    ],
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined,
-                      color: AppColors.textMedium, size: 20),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) =>
-                          AddAddressSheet(controller: controller, existing: a),
-                    );
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppColors.error, size: 20),
-                  onPressed: () => controller.removeAddress(a),
-                ),
-              ],
+              ),
             ),
-          )),
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.pop(context);
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (_) => AddAddressSheet(controller: controller),
-              );
-            },
-            icon: const Icon(Icons.add, size: 16),
-            label: const Text('Adicionar endereço'),
-          ),
-        ],
-      )),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: VvPillButton(
+                label: 'Adicionar endereço',
+                onTap: () {
+                  Navigator.pop(context);
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => AddAddressSheet(controller: controller),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -2432,86 +2407,71 @@ class _PaymentMethodsSheet extends StatelessWidget {
   final ProfileController controller;
   const _PaymentMethodsSheet({required this.controller});
 
-  void _confirmRemove(BuildContext context, SavedCard card) {
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Excluir cartão?',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-        content: Text(
-            '${card.brand} •••• ${card.lastFour} será removido dos seus métodos de pagamento.',
-            style: const TextStyle(fontSize: 14)),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancelar',
-                style: TextStyle(color: AppColors.textMedium)),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              controller.removeCard(card);
-            },
-            child: const Text('Excluir',
-                style: TextStyle(
-                    color: AppColors.error, fontWeight: FontWeight.w600)),
-          ),
-        ],
-      ),
+  Future<void> _confirmRemove(BuildContext context, SavedCard card) async {
+    final ok = await vvConfirm(
+      context,
+      title: 'Excluir cartão?',
+      message:
+          '${card.brand} •••• ${card.lastFour} será removido dos seus métodos de pagamento.',
+      confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
+      destructive: true,
     );
+    if (ok) controller.removeCard(card);
   }
 
   @override
   Widget build(BuildContext context) {
     return _BottomSheet(
       title: 'Métodos de pagamento',
-      child: Obx(() => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...controller.savedCards.map((card) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _InfoTile(
-                    icon: Icons.credit_card_outlined,
-                    label: '${card.brand} •••• ${card.lastFour}',
-                    value: '${card.holderName} · Válido até ${card.expiry}',
+      child: Obx(
+        () => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...controller.savedCards.map(
+              (card) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: VvInfoCard(
+                  leading: const _IconBubble(VvFn.card),
+                  label: '${card.brand} •••• ${card.lastFour}',
+                  value: '${card.holderName} · Válido até ${card.expiry}',
+                  trailing: _CircleAction(
+                    tooltip:
+                        'Excluir cartão ${card.brand} final ${card.lastFour}',
+                    icon: VvFn.delete,
+                    onTap: () => _confirmRemove(context, card),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppColors.error, size: 20),
-                  onPressed: () => _confirmRemove(context, card),
-                ),
-              ],
-            ),
-          )),
-          if (controller.savedCards.length < ProfileController.maxCards)
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.pop(context);
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (_) => _AddCardSheet(controller: controller),
-                );
-              },
-              icon: const Icon(Icons.add, size: 16),
-              label: const Text('Adicionar cartão'),
-            )
-          else
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Text(
-                'Limite de 5 cartões atingido. Exclua um para adicionar outro.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: AppColors.textLight),
               ),
             ),
-        ],
-      )),
+            if (controller.savedCards.length < ProfileController.maxCards)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: VvPillButton(
+                  label: 'Adicionar cartão',
+                  onTap: () {
+                    Navigator.pop(context);
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => _AddCardSheet(controller: controller),
+                    );
+                  },
+                ),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text(
+                  'Limite de 5 cartões atingido. Exclua um para adicionar outro.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: Vv2.outline),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -2540,43 +2500,45 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(
-            fontSize: 12, fontWeight: FontWeight.w600,
-            color: AppColors.textMedium)),
-        const SizedBox(height: 6),
-        TextField(
-          controller: ctrl,
-          keyboardType: keyboard,
-          inputFormatters: inputFormatters,
-          textCapitalization: textCapitalization,
-          obscureText: obscure,
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            hintText: hint,
-            suffixIcon: suffix != null ? Padding(
-              padding: const EdgeInsets.all(12),
-              child: suffix,
-            ) : null,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB))),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB))),
-          ),
-        ),
-      ],
+    OutlineInputBorder b(Color c, [double w = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: c, width: w));
+    return TextField(
+      controller: ctrl,
+      keyboardType: keyboard,
+      inputFormatters: inputFormatters,
+      textCapitalization: textCapitalization,
+      obscureText: obscure,
+      onChanged: onChanged,
+      style: Vv2.t(16, 22, 500, color: Vv2.text),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        labelStyle: Vv2.t(13, 16, 600, color: Vv2.textSecondary),
+        floatingLabelStyle: Vv2.t(13, 16, 600, color: Vv2.textSecondary),
+        hintStyle: Vv2.t(16, 22, 400, color: Vv2.outline),
+        filled: true,
+        fillColor: Vv2Pastel.cream,
+        suffixIcon: suffix != null
+            ? Padding(padding: const EdgeInsets.all(12), child: suffix)
+            : null,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        border: b(Vv2.onPrimaryContainer.withValues(alpha: 0.55)),
+        enabledBorder: b(Vv2.onPrimaryContainer.withValues(alpha: 0.55)),
+        focusedBorder: b(Vv2.primary, 2),
+      ),
     );
   }
 }
 
 class _PhoneMaskFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue old, TextEditingValue val) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue old,
+    TextEditingValue val,
+  ) {
     final digits = val.text.replaceAll(RegExp(r'\D'), '');
     final d = digits.length > 11 ? digits.substring(0, 11) : digits;
     final buf = StringBuffer();
@@ -2590,13 +2552,18 @@ class _PhoneMaskFormatter extends TextInputFormatter {
     }
     final text = buf.toString();
     return TextEditingValue(
-        text: text, selection: TextSelection.collapsed(offset: text.length));
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 }
 
 class _CardNumberFmt extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue old, TextEditingValue val) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue old,
+    TextEditingValue val,
+  ) {
     final digits = val.text.replaceAll(RegExp(r'\D'), '');
     final limited = digits.length > 16 ? digits.substring(0, 16) : digits;
     final buf = StringBuffer();
@@ -2606,20 +2573,27 @@ class _CardNumberFmt extends TextInputFormatter {
     }
     final text = buf.toString();
     return TextEditingValue(
-        text: text, selection: TextSelection.collapsed(offset: text.length));
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 }
 
 class _ExpiryFmt extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue old, TextEditingValue val) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue old,
+    TextEditingValue val,
+  ) {
     final digits = val.text.replaceAll(RegExp(r'\D'), '');
     final limited = digits.length > 4 ? digits.substring(0, 4) : digits;
     final text = limited.length > 2
         ? '${limited.substring(0, 2)}/${limited.substring(2)}'
         : limited;
     return TextEditingValue(
-        text: text, selection: TextSelection.collapsed(offset: text.length));
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 }
 
@@ -2640,10 +2614,13 @@ class _FaqItemState extends State<_FaqItem> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: Vv2Pastel.cream,
+        borderRadius: BorderRadius.circular(Vv2.rControl),
         border: Border.all(
-            color: _open ? AppColors.primary.withValues(alpha: 0.3) : const Color(0xFFE5E7EB)),
+          color: _open
+              ? Vv2.primary.withValues(alpha: 0.4)
+              : Vv2.pressedSurface,
+        ),
       ),
       child: Column(
         children: [
@@ -2654,12 +2631,21 @@ class _FaqItemState extends State<_FaqItem> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
-                  Expanded(child: Text(widget.q,
-                      style: TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 14,
-                          color: _open ? AppColors.primary : AppColors.textDark))),
-                  Icon(_open ? Icons.expand_less : Icons.expand_more,
-                      color: _open ? AppColors.primary : AppColors.textLight),
+                  Expanded(
+                    child: Text(
+                      widget.q,
+                      style: Vv2.t(
+                        14,
+                        20,
+                        700,
+                        color: _open ? Vv2.primary : Vv2.text,
+                      ),
+                    ),
+                  ),
+                  VvIcon(
+                    _open ? VvFn.collapse : VvFn.expand,
+                    color: _open ? Vv2.primary : Vv2.outline,
+                  ),
                 ],
               ),
             ),
@@ -2668,8 +2654,10 @@ class _FaqItemState extends State<_FaqItem> {
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-              child: Text(widget.a, style: const TextStyle(
-                  fontSize: 13, color: AppColors.textMedium, height: 1.6)),
+              child: Text(
+                widget.a,
+                style: Vv2.t(14, 22, 400, color: Vv2.textSecondary),
+              ),
             ),
           ],
         ],
@@ -2679,33 +2667,6 @@ class _FaqItemState extends State<_FaqItem> {
 }
 
 // ─── Option Tile ──────────────────────────────────────────────────────────────
-
-class _OptionTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final Color color;
-
-  const _OptionTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.color = AppColors.textDark,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: color, size: 22),
-      title: Text(label, style: TextStyle(color: color, fontSize: 15)),
-      onTap: onTap,
-    );
-  }
-}
-
-// ─── Bottom Sheet wrapper ─────────────────────────────────────────────────────
-
-// ─── Notifications Sheet ──────────────────────────────────────────────────────
 
 class _NotificationsSheet extends StatefulWidget {
   @override
@@ -2721,27 +2682,39 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _SwitchTile('Confirmações de consulta', _consultas,
-            (v) => setState(() => _consultas = v)),
-        const Divider(height: 1),
-        _SwitchTile('Lembretes de agendamento', _lembretes,
-            (v) => setState(() => _lembretes = v)),
-        const Divider(height: 1),
-        _SwitchTile('Promoções e novidades', _promocoes,
-            (v) => setState(() => _promocoes = v)),
+        _SwitchTile(
+          'Confirmações de consulta',
+          _consultas,
+          (v) => setState(() => _consultas = v),
+        ),
+        const SizedBox(height: 8),
+        _SwitchTile(
+          'Lembretes de agendamento',
+          _lembretes,
+          (v) => setState(() => _lembretes = v),
+        ),
+        const SizedBox(height: 8),
+        _SwitchTile(
+          'Promoções e novidades',
+          _promocoes,
+          (v) => setState(() => _promocoes = v),
+        ),
         const SizedBox(height: 20),
-        ElevatedButton(
-          onPressed: () {
+        VvPillButton(
+          label: 'Salvar',
+          onTap: () {
             Get.back();
-            Get.snackbar('Pronto!', 'Preferências salvas.',
-                snackPosition: SnackPosition.BOTTOM,
-                backgroundColor: AppColors.success,
-                colorText: Colors.white,
-                margin: const EdgeInsets.all(16),
-                borderRadius: 12,
-                duration: const Duration(seconds: 2));
+            vvSnack(
+              'Pronto!',
+              'Preferências salvas.',
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: AppColors.success,
+              colorText: Colors.white,
+              margin: const EdgeInsets.all(16),
+              borderRadius: 12,
+              duration: const Duration(seconds: 2),
+            );
           },
-          child: const Text('Salvar'),
         ),
       ],
     );
@@ -2755,82 +2728,145 @@ class _SwitchTile extends StatelessWidget {
   const _SwitchTile(this.label, this.value, this.onChanged);
 
   @override
-  Widget build(BuildContext context) {
-    return SwitchListTile(
-      title: Text(label,
-          style: const TextStyle(fontSize: 14, color: AppColors.textDark)),
-      value: value,
-      onChanged: onChanged,
-      activeThumbColor: AppColors.primary,
-    );
-  }
+  Widget build(BuildContext context) => MergeSemantics(
+    child: VvInfoCard(
+      label: label,
+      value: value ? 'Ativado' : 'Desativado',
+      onTap: () => onChanged(!value),
+      trailing: Switch(value: value, onChanged: onChanged),
+    ),
+  );
 }
 
-class _InfoTile extends StatelessWidget {
-  final IconData icon;
+/// Opção em pílula (espécie, sexo) com estado selecionado do 2.0.
+class _ChoicePill extends StatelessWidget {
   final String label;
-  final String value;
-  const _InfoTile({required this.icon, required this.label, required this.value});
-
+  final bool selected;
+  final Widget? leading;
+  final VoidCallback onTap;
+  const _ChoicePill(
+      {required this.label,
+      required this.selected,
+      this.leading,
+      required this.onTap});
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: AppColors.primary, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                        color: AppColors.textDark)),
-                const SizedBox(height: 2),
-                Text(value,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textMedium)),
-              ],
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? Vv2.pressedSurface : Vv2Pastel.cream,
+          shape: StadiumBorder(
+            side: BorderSide(
+                color: selected
+                    ? Vv2.onPrimaryContainer
+                    : Vv2.pressedSurface),
+          ),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (leading != null) ...[leading!, const SizedBox(width: 6)],
+                    Text(label,
+                        style: Vv2.t(14, 20, selected ? 700 : 600,
+                            color: Vv2.text)),
+                  ],
+                ),
+              ),
             ),
           ),
-        ],
+        ),
+      );
+}
+
+class _IconBubble extends StatelessWidget {
+  final VvFn icon;
+  const _IconBubble(this.icon);
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    decoration: const BoxDecoration(
+      color: Vv2.pressedSurface,
+      shape: BoxShape.circle,
+    ),
+    alignment: Alignment.center,
+    child: VvIcon(icon, color: Vv2.primary, size: 20),
+  );
+}
+
+/// Ação circular branca dentro de um cartão (Editar / lixeira).
+class _CircleAction extends StatelessWidget {
+  final String tooltip;
+  final String? label;
+  final VvFn? icon;
+  final VoidCallback onTap;
+  const _CircleAction({
+    required this.tooltip,
+    this.label,
+    this.icon,
+    required this.onTap,
+  });
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: tooltip,
+    excludeSemantics: true,
+    child: Material(
+      color: Vv2.surface,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: Vv2.tapMin,
+            minHeight: Vv2.tapMin,
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: label != null ? 10 : 0),
+            child: Center(
+              widthFactor: 1,
+              child: icon != null
+                  ? VvIcon(icon!, color: const Color(0xFF9B2C2C), size: 20)
+                  : Text(
+                      label ?? '',
+                      style: Vv2.t(12.5, 16, 700, color: Vv2.primary),
+                    ),
+            ),
+          ),
+        ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _HelpTile extends StatelessWidget {
-  final IconData icon;
+  final VvFn icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  const _HelpTile(
-      {required this.icon,
-      required this.title,
-      required this.subtitle,
-      required this.onTap});
+  const _HelpTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: AppColors.primary, size: 22),
-      title: Text(title,
-          style: const TextStyle(fontSize: 14, color: AppColors.textDark)),
-      subtitle: Text(subtitle,
-          style: const TextStyle(fontSize: 12, color: AppColors.textMedium)),
-      trailing: const Icon(Icons.arrow_forward_ios,
-          size: 13, color: AppColors.textLight),
-      onTap: onTap,
-    );
-  }
+  Widget build(BuildContext context) => VvInfoCard(
+    leading: VvIcon(icon, color: Vv2.primary, size: 22),
+    label: title,
+    value: subtitle,
+    trailing: const VvIcon(VvFn.forward, color: Vv2.outline),
+    onTap: onTap,
+  );
 }
 
 // ─── Bottom Sheet wrapper ─────────────────────────────────────────────────────
@@ -2841,40 +2877,6 @@ class _BottomSheet extends StatelessWidget {
   const _BottomSheet({required this.title, required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      // padding dinâmico empurra conteúdo acima do teclado
-      padding: EdgeInsets.fromLTRB(24, 12, 24, 32 + bottom),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB),
-                    borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(title,
-                style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark)),
-            const SizedBox(height: 20),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      VvSheet(title: title, children: [child]);
 }

@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -12,6 +13,17 @@ import '../../services/public_reads_service.dart';
 import '../../services/region_service.dart';
 import '../../widgets/guest_widgets.dart';
 import '../../services/taxonomy_service.dart';
+import '../../services/municipios_coords.dart';
+
+/// Estados da Busca (mockups aprovados 26/11).
+enum BuscaEstado {
+  carregando, // vitrine ou cobertura ainda pendentes
+  semRegiao, // visitante/conta sem endereço e sem cidade escolhida
+  resultados,
+  vazioFiltro, // há profissionais na área, mas não com o serviço/texto escolhido
+  vazioCidade, // ninguém na cidade (ou bairro), mas há em até 50 km
+  vazioRegiao, // ninguém em até 50 km, mesmo sem filtro
+}
 
 class VetsController extends GetxController {
   final searchController = TextEditingController();
@@ -29,14 +41,34 @@ class VetsController extends GetxController {
 
   // ── Filtro por endereço do tutor ─────────────────────────────────
   final filterByArea = false.obs;
-  // "Ver veterinários de outras cidades": ignora a restrição de cidade.
+  // "Ver profissionais perto de você": troca a restrição de cidade/bairro por
+  // um raio (centro da cidade do tutor → cidades atendidas pelo profissional).
+  // O nome ficou do comportamento antigo (mostrava todas as cidades).
   final showOtherCities = false.obs;
+  static const double nearbyRadiusKm = 50;
+  // vetId → (km até a cidade atendida mais próxima, nome dessa cidade)
+  final Map<String, (double, String)> _nearby = {};
   String get tutorUf => _tutorUf;
   String get tutorCity => _tutorCity;
   final tutorAddressLabel = ''.obs; // ex.: "Icaraí, Niterói"
   String _tutorUf = '';
   String _tutorCity = '';
   String _tutorBairro = '';
+  // Endereço do cadastro (true) ou cidade do seletor Estado → Cidade (false).
+  bool _fromAddress = false;
+  bool get fromAddress => _fromAddress;
+  String get tutorBairro => _tutorBairro;
+  bool get hasRegion => _tutorCity.isNotEmpty;
+  /// "Niterói – RJ" (rótulo curto da região de referência).
+  String get regionLabel =>
+      _tutorCity.isEmpty ? '' : (_tutorUf.isEmpty ? _tutorCity : '$_tutorCity – $_tutorUf');
+  /// Filtro por bairro exato ligado (conta com endereço que tem bairro).
+  bool get bairroMode =>
+      filterByArea.value && _tutorBairro.isNotEmpty && !showOtherCities.value;
+
+  final estado = BuscaEstado.carregando.obs;
+  // Com o filtro de bairro sem resultados: a cidade toda tem alguém?
+  bool cidadeTemProfissional = false;
 
   // Vem do TaxonomyService (config/specialties no Firestore, editável pelo
   // painel admin) — 'Todos' sempre na frente para o filtro "sem seleção".
@@ -55,23 +87,69 @@ class VetsController extends GetxController {
     searchController.addListener(_filter);
     _loadTutorAddress();
     _loadVets();
+    // Controlador permanente: ao trocar de conta (visitante → login, logout),
+    // recarrega o endereço do tutor e reabre a escuta com a credencial nova.
+    String key(User? u) => '${u?.uid}|${u?.isAnonymous}';
+    _lastUid = key(FirebaseAuth.instance.currentUser);
+    // userChanges (não authStateChanges): cobre também o visitante anônimo
+    // que vincula a conta e mantém o mesmo uid.
+    _authSub = FirebaseAuth.instance.userChanges().listen((u) {
+      if (key(u) == _lastUid) return;
+      _lastUid = key(u);
+      filterByArea.value = false;
+      showOtherCities.value = false;
+      _lastAddrKey = null;
+      _loadTutorAddress();
+      _loadVets();
+    });
   }
+
+  String? _lastUid;
+  StreamSubscription<User?>? _authSub;
 
   Future<void> _loadTutorAddress() async {
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final user = FirebaseAuth.instance.currentUser;
+      final uid = user?.uid;
       if (uid == null) return;
       // Visitante: não há perfil; usa a cidade que ele escolheu.
-      if (Get.find<AuthService>().isGuest) {
+      // Lê direto do Firebase (não AuthService.isGuest): na troca de conta os
+      // dois ouvintes de login disputam a ordem.
+      if (user!.isAnonymous) {
+        await _userSub?.cancel();
+        _userSub = null;
+        _lastAddrKey = null;
         applyRegion();
         return;
       }
-      final doc = await FirebaseFirestore.instance
+      // Escuta o cadastro (não lê uma vez só): endereço salvo/trocado no
+      // Perfil reflete na Busca na hora.
+      await _userSub?.cancel();
+      _userSub = FirebaseFirestore.instance
           .collection('users')
           .doc(uid)
-          .get();
-      final addrs =
-          List<Map<String, dynamic>>.from(doc.data()?['addresses'] ?? []);
+          .snapshots()
+          .listen((doc) => _applyUserAddress(doc.data()), onError: (_) {});
+    } catch (_) {
+      // Sem endereço: o filtro simplesmente fica indisponível.
+    }
+  }
+
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _userSub;
+
+  String? _lastAddrKey;
+
+  Future<void> _applyUserAddress(Map<String, dynamic>? data) async {
+    try {
+      final addrs = List<Map<String, dynamic>>.from(data?['addresses'] ?? []);
+      // O cadastro muda por outros motivos (pet, foto, token): só reaplica
+      // quando o endereço principal mudou, para não desfazer o filtro escolhido.
+      final f = addrs.isEmpty ? null : addrs.first;
+      final key = f == null
+          ? ''
+          : '${f['state']}|${f['city']}|${f['neighborhood']}';
+      if (key == _lastAddrKey) return;
+      _lastAddrKey = key;
       if (addrs.isEmpty) {
         // Conta sem endereço ainda: usa a cidade escolhida como visitante, se houver.
         applyRegion();
@@ -81,6 +159,15 @@ class VetsController extends GetxController {
       _tutorUf = _toUfSigla((a['state'] ?? '').toString());
       _tutorCity = (a['city'] ?? '').toString().trim();
       _tutorBairro = (a['neighborhood'] ?? '').toString().trim();
+      _fromAddress = true;
+      // Endereços antigos digitados à mão ("Rio", UF vazia/por extenso):
+      // troca pelo nome oficial do IBGE para bater com a área do profissional.
+      await MunicipiosCoords.ensureLoaded();
+      final oficial = MunicipiosCoords.canonical(_tutorUf, _tutorCity);
+      if (oficial != null) {
+        _tutorUf = oficial.$1;
+        _tutorCity = oficial.$2;
+      }
       if (_tutorCity.isNotEmpty) {
         tutorAddressLabel.value =
             _tutorBairro.isNotEmpty ? '$_tutorBairro, $_tutorCity' : _tutorCity;
@@ -90,6 +177,7 @@ class VetsController extends GetxController {
         // manualmente (toggleAreaFilter) se quiser ver todo mundo.
         filterByArea.value = true;
         _filter();
+        update();
       }
     } catch (_) {
       // Sem endereço: o filtro simplesmente fica indisponível.
@@ -101,6 +189,7 @@ class VetsController extends GetxController {
   /// Aplica a cidade escolhida no seletor (visitante, ou conta sem endereço):
   /// filtra a busca por quem atende a cidade, igual a um endereço sem bairro.
   void applyRegion() {
+    _fromAddress = false;
     final r = Get.find<RegionService>();
     if (!r.hasRegion) {
       _tutorUf = '';
@@ -147,15 +236,53 @@ class VetsController extends GetxController {
     return s.toUpperCase();
   }
 
-  void showAllCities() {
+  Future<void> showAllCities() async {
     showOtherCities.value = true;
+    await MunicipiosCoords.ensureLoaded();
     _filter();
     update();
   }
 
+  /// Calcula, para cada profissional, a cidade atendida mais próxima do
+  /// centro da cidade do tutor. Fora do raio (ou sem coordenada) não entra.
+  void _computeNearby() {
+    _nearby.clear();
+    if (!MunicipiosCoords.isLoaded || _tutorCity.isEmpty) return;
+    final origem = MunicipiosCoords.ibgeOf(_tutorUf, _tutorCity);
+    if (origem == null) return;
+    for (final v in allVets) {
+      final a = v.areaAtuacao;
+      if (a == null) continue;
+      (double, String)? best;
+      for (final c in a.cidades) {
+        final ibge = c.ibgeId.isNotEmpty
+            ? c.ibgeId
+            : MunicipiosCoords.ibgeOf(a.estado, c.nome);
+        if (ibge == null) continue;
+        final km = MunicipiosCoords.distanceKm(origem, ibge);
+        if (km == null || km > nearbyRadiusKm) continue;
+        if (best == null || km < best.$1) best = (km, c.nome);
+      }
+      if (best != null) _nearby[v.id] = best;
+    }
+  }
+
+  /// Texto de distância do cartão no modo "perto de você", ex.:
+  /// "Atende sua cidade" ou "Atende Niterói · a ~12 km". Nulo fora do modo.
+  String? nearbyLabel(VetModel v) {
+    if (!showOtherCities.value) {
+      if (_tutorCity.isEmpty) return null;
+      return bairroMode ? 'Atende seu bairro' : 'Atende sua cidade';
+    }
+    final n = _nearby[v.id];
+    if (n == null) return null;
+    if (n.$1 < 1) return 'Atende sua cidade';
+    return 'Atende ${n.$2} · a ~${n.$1.round()} km';
+  }
+
   void toggleAreaFilter() {
     if (tutorAddressLabel.value.isEmpty) {
-      Get.snackbar(
+      vvSnack(
         'Cadastre um endereço',
         'Adicione um endereço no seu perfil para ver só '
             'quem atende na sua região.',
@@ -165,7 +292,13 @@ class VetsController extends GetxController {
       );
       return;
     }
-    showOtherCities.value = false;
+    // No modo "perto de você", tocar na pílula volta ao filtro do endereço.
+    if (showOtherCities.value) {
+      showOtherCities.value = false;
+      _filter();
+      update();
+      return;
+    }
     filterByArea.toggle();
     _filter();
     update();
@@ -183,6 +316,7 @@ class VetsController extends GetxController {
   // contém profissionais aprovados e não bloqueados.
   void _loadVets() {
     isLoading.value = true;
+    estado.value = BuscaEstado.carregando;
     _vetsSub?.cancel();
     _vetsSub = FirebaseFirestore.instance
         .collection('professionals_public')
@@ -286,9 +420,41 @@ class VetsController extends GetxController {
     update();
   }
 
+  /// "Ver todos os serviços": tira o serviço e o texto, mantém região e raio.
+  void clearServiceFilter() {
+    selectedSpecialty.value = '';
+    if (searchController.text.isNotEmpty) searchController.clear();
+    _filter();
+    update();
+  }
+
+  /// Área no modo atual: raio de 50 km, bairro exato ou cidade.
+  bool _matchesArea(VetModel v, {bool cidadeInteira = false}) {
+    if (showOtherCities.value && !cidadeInteira) return _nearby.containsKey(v.id);
+    if (_tutorCity.isEmpty) return true;
+    return v.areaAtuacao?.cobreEndereco(
+          uf: _tutorUf,
+          cidade: _tutorCity,
+          bairro: filterByArea.value && !cidadeInteira ? _tutorBairro : '',
+        ) ??
+        false;
+  }
+
+  bool _coordsPending = false;
+
   void _filter() {
     final query = searchController.text.toLowerCase();
     final specialty = selectedSpecialty.value;
+    // O cálculo de proximidade também decide os vazios (há alguém em 50 km?).
+    if (!MunicipiosCoords.isLoaded && _tutorCity.isNotEmpty && !_coordsPending) {
+      _coordsPending = true;
+      MunicipiosCoords.ensureLoaded().whenComplete(() {
+        _coordsPending = false;
+        _filter();
+        update();
+      });
+    }
+    _computeNearby();
     var result = allVets.where((v) {
       final matchesSearch = query.isEmpty ||
           v.name.toLowerCase().contains(query) ||
@@ -296,25 +462,7 @@ class VetsController extends GetxController {
       final matchesSpecialty = specialty.isEmpty ||
           v.specialty == specialty ||
           v.specialtyTags.contains(specialty);
-      // Filtro por área: com o toggle ligado, exige bater o bairro exato do
-      // tutor. Desligado, continua restrito à cidade do tutor (nunca mostra
-      // o Brasil inteiro) — só mostra todo mundo se o tutor não tiver
-      // nenhum endereço cadastrado, caso em que não há cidade pra restringir.
-      final matchesArea = showOtherCities.value ||
-          (filterByArea.value
-          ? (v.areaAtuacao?.cobreEndereco(
-                uf: _tutorUf,
-                cidade: _tutorCity,
-                bairro: _tutorBairro,
-              ) ??
-              false)
-          : (_tutorCity.isEmpty ||
-              (v.areaAtuacao?.cobreEndereco(
-                    uf: _tutorUf,
-                    cidade: _tutorCity,
-                  ) ??
-                  false)));
-      return matchesSearch && matchesSpecialty && matchesArea;
+      return matchesSearch && matchesSpecialty && _matchesArea(v);
     }).toList();
 
     switch (sortIndex.value) {
@@ -327,9 +475,39 @@ class VetsController extends GetxController {
       case 3: // Menor preço
         result.sort((a, b) => a.startingPrice.compareTo(b.startingPrice));
     }
+    // Perto de você: a distância manda (faixas de 5 km); dentro da faixa
+    // vale a ordenação escolhida (desempate explícito: sort não é estável).
+    if (showOtherCities.value) {
+      int faixa(VetModel v) => ((_nearby[v.id]?.$1 ?? 999) / 5).floor();
+      final ordem = {for (var i = 0; i < result.length; i++) result[i].id: i};
+      result.sort((a, b) {
+        final f = faixa(a).compareTo(faixa(b));
+        return f != 0 ? f : ordem[a.id]!.compareTo(ordem[b.id]!);
+      });
+    }
 
     filteredVets.assignAll(result);
+    estado.value = _estado(result);
   }
+
+  BuscaEstado _estado(List<VetModel> result) {
+    if (isLoading.value) return BuscaEstado.carregando;
+    if (_tutorCity.isEmpty) return BuscaEstado.semRegiao;
+    if (result.isNotEmpty) return BuscaEstado.resultados;
+    // Sem resultados: confirma a cobertura sem o filtro de serviço/texto.
+    if (allVets.any(_matchesArea)) return BuscaEstado.vazioFiltro;
+    cidadeTemProfissional =
+        bairroMode && allVets.any((v) => _matchesArea(v, cidadeInteira: true));
+    if (cidadeTemProfissional) return BuscaEstado.vazioCidade;
+    if (!MunicipiosCoords.isLoaded) return BuscaEstado.carregando;
+    if (!showOtherCities.value && _nearby.isNotEmpty) {
+      return BuscaEstado.vazioCidade;
+    }
+    return BuscaEstado.vazioRegiao;
+  }
+
+  /// Quantos atendem a área atual sem o filtro de serviço (para os textos).
+  int get nearbyCount => _nearby.length;
 
   void reloadVets() => _loadVets();
 
@@ -419,6 +597,8 @@ class VetsController extends GetxController {
   @override
   void onClose() {
     _vetsSub?.cancel();
+    _authSub?.cancel();
+    _userSub?.cancel();
     searchController.dispose();
     super.onClose();
   }

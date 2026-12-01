@@ -3,7 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/auth_widgets.dart';
+import '../../widgets/vv_header.dart';
 import 'terms_content.dart';
 
 /// Tela de Termos de Uso.
@@ -53,7 +55,8 @@ class TermsView extends StatefulWidget {
     } catch (_) {
       return true; // sem rede: não bloqueia; o gate roda de novo no próximo login
     }
-    final accepted = await Get.to<bool>(
+    final accepted =
+        await Get.to<bool>(
           () => TermsView(
             onAccept: () => Get.back(result: true),
             onDecline: () => Get.back(result: false),
@@ -79,8 +82,7 @@ class _TermsViewState extends State<TermsView> {
     super.initState();
     _scroll.addListener(() {
       if (!_reachedEnd &&
-          _scroll.position.pixels >=
-              _scroll.position.maxScrollExtent - 24) {
+          _scroll.position.pixels >= _scroll.position.maxScrollExtent - 24) {
         setState(() => _reachedEnd = true);
       }
     });
@@ -101,107 +103,105 @@ class _TermsViewState extends State<TermsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text('Termos de Uso',
-            style: TextStyle(
-                fontWeight: FontWeight.bold, fontFamily: 'Poppins')),
-        automaticallyImplyLeading: widget.readOnly,
-      ),
+      backgroundColor: Vv2Pastel.cream,
       body: Column(
         children: [
+          VvGradientHeader(
+            title: 'Termos de Uso',
+            onBack: widget.readOnly ? () => Get.back() : null,
+          ),
           Expanded(
-            child: Scrollbar(
-              controller: _scroll,
-              thumbVisibility: true,
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  termsText,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.6,
-                    color: AppColors.textDark,
-                    fontFamily: 'Poppins',
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Vv2.gutter, 16, Vv2.gutter, 0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Vv2.surface,
+                  borderRadius: BorderRadius.circular(Vv2.rCard),
+                  border: Border.all(color: Vv2.pressedSurface),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Scrollbar(
+                  controller: _scroll,
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: _scroll,
+                    padding: const EdgeInsets.all(Vv2.gutter),
+                    child: Text(termsText, style: Vv2.t(14, 22, 400)),
                   ),
                 ),
               ),
             ),
           ),
+          if (widget.readOnly)
+            SizedBox(height: MediaQuery.paddingOf(context).bottom + 16),
           if (!widget.readOnly)
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      offset: const Offset(0, -4))
-                ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Vv2.gutter,
+                12,
+                Vv2.gutter,
+                12,
               ),
               child: SafeArea(
                 top: false,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (!_reachedEnd)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
                           'Role até o final do texto para habilitar o aceite',
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textMedium,
-                              fontFamily: 'Poppins'),
+                          style: Vv2.t(13, 18, 400, color: Vv2.textSecondary),
                         ),
                       ),
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: _checked,
-                          activeColor: AppColors.primary,
-                          onChanged: _reachedEnd
-                              ? (v) => setState(() => _checked = v ?? false)
-                              : null,
+                    InkWell(
+                      borderRadius: BorderRadius.circular(Vv2.rControl),
+                      onTap: _reachedEnd
+                          ? () => setState(() => _checked = !_checked)
+                          : null,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: Vv2.tapMin,
                         ),
-                        const Expanded(
-                          child: Text(
-                            'Li e aceito os Termos de Uso e a Política de Privacidade',
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textDark,
-                                fontFamily: 'Poppins'),
-                          ),
+                        child: Row(
+                          children: [
+                            Checkbox(
+                              value: _checked,
+                              onChanged: _reachedEnd
+                                  ? (v) => setState(() => _checked = v ?? false)
+                                  : null,
+                            ),
+                            Expanded(
+                              child: Text(
+                                'Li e aceito os Termos de Uso e a Política de Privacidade',
+                                style: Vv2.t(
+                                  14,
+                                  20,
+                                  400,
+                                  color: _reachedEnd
+                                      ? Vv2.text
+                                      : Vv2.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                     const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _checked ? widget.onAccept : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          disabledBackgroundColor: const Color(0xFFE5E7EB),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text('Concordar e continuar',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Poppins')),
-                      ),
+                    VvPillButton(
+                      label: 'Concordar e continuar',
+                      onTap: _checked ? widget.onAccept : null,
                     ),
+                    const SizedBox(height: 4),
                     TextButton(
                       onPressed: widget.onDecline ?? () => Get.back(),
-                      child: const Text('Recusar',
-                          style: TextStyle(
-                              color: AppColors.textMedium,
-                              fontFamily: 'Poppins')),
+                      child: Text(
+                        'Recusar',
+                        style: Vv2.t(15, 20, 700, color: Vv2.onBrand),
+                      ),
                     ),
                   ],
                 ),

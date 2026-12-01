@@ -1,3 +1,4 @@
+import '../../../widgets/vv_snack.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,9 @@ import '../../../services/auth_exceptions.dart';
 import '../../../services/auth_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../phone/phone_gate.dart';
+import '../../../widgets/vv_sheet.dart';
+import '../../../widgets/auth_widgets.dart';
+import '../../../theme/vv2/vv2_tokens.dart';
 import '../../terms/terms_view.dart';
 
 class LoginController extends GetxController {
@@ -130,49 +134,42 @@ class LoginController extends GetxController {
     return false;
   }
 
-  void goToRegister() => Get.toNamed(Routes.register);
+  void goToRegister() => Get.offNamed(Routes.createAccount);
 
   void goToForgotPassword() {
     final ctrl = TextEditingController(text: emailController.text.trim());
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Recuperar senha',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Informe seu e-mail e enviaremos um link para redefinir sua senha.',
-                style: TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
-            const SizedBox(height: 16),
-            TextField(
-              controller: ctrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                hintText: 'seu@email.com',
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
-          ],
-        ),
+    showVvSheet(
+      Get.context!,
+      (_) => VvSheet(
+        title: 'Recuperar senha',
+        subtitle:
+            'Informe seu e-mail e enviaremos um link para redefinir sua senha.',
         actions: [
+          Obx(
+            () => VvPillButton(
+              label: 'Enviar',
+              arrow: true,
+              loading: isLoading.value,
+              onTap: isLoading.value
+                  ? null
+                  : () => _sendResetEmail(ctrl.text.trim()),
+            ),
+          ),
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancelar',
-                style: TextStyle(color: Color(0xFF6B7280))),
+            child: Text(
+              'Cancelar',
+              style: Vv2.t(15, 20, 700, color: Vv2.onBrand),
+            ),
           ),
-          Obx(() => TextButton(
-            onPressed: isLoading.value
-                ? null
-                : () => _sendResetEmail(ctrl.text.trim()),
-            child: isLoading.value
-                ? const SizedBox(width: 18, height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Enviar',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-          )),
+        ],
+        children: [
+          TextField(
+            controller: ctrl,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: const InputDecoration(hintText: 'seu@email.com'),
+          ),
         ],
       ),
     );
@@ -196,7 +193,7 @@ class LoginController extends GetxController {
   }
 
   void _showError(String message) {
-    Get.snackbar(
+    vvSnack(
       'Erro',
       message,
       snackPosition: SnackPosition.BOTTOM,
@@ -210,26 +207,16 @@ class LoginController extends GetxController {
   }
 
   void _showSuccess(String message) {
-    Get.snackbar('Pronto!', message,
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: const Color(0xFF22C55E),
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-        duration: const Duration(seconds: 4),
-        icon: const Icon(Icons.check_circle_outline, color: Colors.white));
-  }
-
-  void _showInfo(String message) {
-    Get.snackbar(
-      'Em breve',
+    vvSnack(
+      'Pronto!',
       message,
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.textDark,
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: const Color(0xFF22C55E),
       colorText: Colors.white,
       margin: const EdgeInsets.all(16),
       borderRadius: 12,
-      duration: const Duration(seconds: 2),
+      duration: const Duration(seconds: 4),
+      icon: const Icon(Icons.check_circle_outline, color: Colors.white),
     );
   }
 

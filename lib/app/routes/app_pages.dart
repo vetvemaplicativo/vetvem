@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import '../modules/splash/splash_binding.dart';
 import '../modules/splash/splash_view.dart';
+import '../modules/auth/create_account/create_account_binding.dart';
+import '../modules/auth/create_account/create_account_view.dart';
 import '../modules/auth/login/login_binding.dart';
 import '../modules/auth/login/login_view.dart';
 import '../modules/auth/register/register_binding.dart';
@@ -20,8 +22,6 @@ import '../modules/rating/rating_binding.dart';
 import '../modules/rating/rating_view.dart';
 import '../modules/consultas/consulta_detail_view.dart';
 import '../modules/prontuario/prontuario_view.dart';
-import '../modules/service_area/service_area_binding.dart';
-import '../modules/service_area/service_area_view.dart';
 import 'app_routes.dart';
 
 class AppPages {
@@ -37,6 +37,11 @@ class AppPages {
       name: Routes.login,
       page: () => const LoginView(),
       binding: LoginBinding(),
+    ),
+    GetPage(
+      name: Routes.createAccount,
+      page: () => const CreateAccountView(),
+      binding: CreateAccountBinding(),
     ),
     GetPage(
       name: Routes.register,
@@ -85,11 +90,6 @@ class AppPages {
     GetPage(
       name: Routes.prontuario,
       page: () => const ProntuarioView(),
-    ),
-    GetPage(
-      name: Routes.serviceArea,
-      page: () => const ServiceAreaView(),
-      binding: ServiceAreaBinding(),
     ),
   ];
 }

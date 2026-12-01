@@ -1,3 +1,6 @@
+import '../../widgets/auth_widgets.dart';
+import '../../widgets/vv_sheet.dart';
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +11,7 @@ import '../../data/models/appointment_model.dart';
 import '../../services/analytics_service.dart';
 import '../../services/auth_service.dart';
 import '../../services/region_service.dart';
+import '../../services/municipios_coords.dart';
 import '../vets/vets_controller.dart';
 import 'region_picker_sheet.dart';
 import '../profile/profile_controller.dart';
@@ -38,19 +42,89 @@ class HomeController extends GetxController {
     if (args != null && args['tab'] != null) {
       currentIndex.value = args['tab'] as int;
     }
-    _listenUpcoming();
-    // Sincroniza nome do perfil
+    // Sincroniza nome do perfil (o cadastro abaixo também atualiza)
     final profile = Get.find<ProfileController>();
     userName.value = profile.userName.value;
-    profile.userName.listen((v) => userName.value = v);
-    _syncCity(profile);
-    ever(profile.addresses, (_) => _syncCity(profile));
-    _listenNotifications();
+    // Instância única na sessão (HomeBinding: permanent). Ao entrar/sair da
+    // conta a Home era recriada e a tela ficava com a instância antiga, já
+    // descartada: endereço novo não aparecia, escutas ficavam órfãs. Agora
+    // as escutas são refeitas aqui quando a conta muda.
+    _onAccount(FirebaseAuth.instance.currentUser);
+    _authSub = FirebaseAuth.instance.userChanges().listen(_onAccount);
+  }
+
+  StreamSubscription<User?>? _authSub;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _userDocSub;
+  StreamSubscription? _upcomingSub;
+  StreamSubscription? _notifSub;
+  String? _userDocUid = '-';
+
+  void _onAccount(User? u) {
+    final uid = (u == null || u.isAnonymous) ? null : u.uid;
+    if (uid == _userDocUid) return;
+    final entrou = _userDocUid != '-' && uid != null;
+    _userDocUid = uid;
+    _userDocSub?.cancel();
+    _upcomingSub?.cancel();
+    _notifSub?.cancel();
+    _userDocSub = _upcomingSub = _notifSub = null;
+    upcomingAppointments.clear();
+    notifications.clear();
+    unreadNotifications.value = 0;
+    hasAnyAppointment.value = false;
+    appointmentsLoaded.value = false;
+    if (uid == null) {
+      userCity.value = '';
+      return;
+    }
+    _listenUpcoming(uid);
+    _listenNotifications(uid);
+    _listenUserDoc(uid);
+    if (entrou) {
+      // Acabou de entrar na conta (visitante → login/cadastro): volta ao
+      // Início e retoma o agendamento pedido, se houver.
+      currentIndex.value = 0;
+      Future.delayed(const Duration(milliseconds: 600), _resumePendingBooking);
+    }
+  }
+
+  void _listenUserDoc(String uid) {
+    _userDocSub = FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .snapshots()
+        .listen((doc) async {
+      final d = doc.data();
+      final nome = (d?['name'] ?? '').toString().trim();
+      if (nome.isNotEmpty) userName.value = nome;
+      final addrs = List<Map<String, dynamic>>.from(d?['addresses'] ?? []);
+      if (addrs.isEmpty) {
+        userCity.value = '';
+        return;
+      }
+      final a = addrs.first;
+      final cidade = (a['city'] ?? '').toString().trim();
+      await MunicipiosCoords.ensureLoaded();
+      userCity.value =
+          MunicipiosCoords.canonical((a['state'] ?? '').toString(), cidade)?.$2 ??
+              cidade;
+    }, onError: (_) {});
+  }
+
+  @override
+  void onClose() {
+    _authSub?.cancel();
+    _userDocSub?.cancel();
+    _upcomingSub?.cancel();
+    _notifSub?.cancel();
+    super.onClose();
   }
 
   @override
   void onReady() {
     super.onReady();
+    // App aberto já logado com um agendamento pendente (raro). O caso comum
+    // — visitante que entra na conta — é tratado em _onAccount.
     _resumePendingBooking();
   }
 
@@ -59,7 +133,8 @@ class HomeController extends GetxController {
   Future<void> _resumePendingBooking() async {
     final auth = Get.find<AuthService>();
     final vetId = auth.pendingVetId;
-    if (vetId == null || auth.isGuest) return;
+    final u = FirebaseAuth.instance.currentUser;
+    if (vetId == null || u == null || u.isAnonymous) return;
     auth.pendingVetId = null;
     final vets = Get.find<VetsController>();
     for (var i = 0; i < 40 && (vets.isLoading.value || vets.allVets.isEmpty); i++) {
@@ -85,10 +160,8 @@ class HomeController extends GetxController {
 
   Future<void> pickRegion() => RegionPickerSheet.show();
 
-  void _listenUpcoming() {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null || isGuest) return;
-    FirebaseFirestore.instance
+  void _listenUpcoming(String uid) {
+    _upcomingSub = FirebaseFirestore.instance
         .collection('appointments')
         .where('tutorId', isEqualTo: uid)
         .snapshots()
@@ -183,24 +256,27 @@ class HomeController extends GetxController {
       final doc = pick.first.value;
       final d = doc.data();
       await Future.delayed(const Duration(seconds: 2));
-      if (Get.isDialogOpen == true) return;
+      if (Get.isDialogOpen == true || Get.isBottomSheetOpen == true) return;
       box.write('last', DateTime.now().millisecondsSinceEpoch);
       final vet = (d['vetName'] as String?)?.trim() ?? '';
-      final go = await Get.dialog<bool>(
-        AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: const Text('Como foi o atendimento?', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-          content: Text(
-            vet.isEmpty
-                ? 'Sua avaliação leva menos de um minuto e ajuda outros tutores a escolher bem.'
-                : 'Conte como foi a consulta com $vet. Sua avaliação leva menos de um minuto e ajuda outros tutores a escolher bem.',
-            style: const TextStyle(fontSize: 14, height: 1.4),
-          ),
+      final go = await Get.bottomSheet<bool>(
+        VvSheet(
+          title: 'Como foi o atendimento?',
+          subtitle: vet.isEmpty
+              ? 'Sua avaliação leva menos de um minuto e ajuda outros tutores a escolher bem.'
+              : 'Conte como foi a consulta com $vet. Sua avaliação leva menos de um minuto e ajuda outros tutores a escolher bem.',
           actions: [
-            TextButton(onPressed: () => Get.back(result: false), child: const Text('Agora não')),
-            ElevatedButton(onPressed: () => Get.back(result: true), child: const Text('Avaliar agora')),
+            VvPillButton(
+                label: 'Avaliar agora',
+                onTap: () => Get.back(result: true)),
+            VvPillButton(
+                label: 'Agora não',
+                kind: VvPillKind.outlined,
+                onTap: () => Get.back(result: false)),
           ],
         ),
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
       );
       if (go == true) {
         Get.toNamed(Routes.rating, arguments: {
@@ -229,21 +305,14 @@ class HomeController extends GetxController {
     }
   }
 
-  void _syncCity(ProfileController profile) {
-    userCity.value =
-        profile.addresses.isNotEmpty ? profile.addresses.first.city : '';
-  }
-
-  void _listenNotifications() {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null || isGuest) return;
+  void _listenNotifications(String uid) {
     final db = FirebaseFirestore.instance;
     db.collection('users').doc(uid).get().then((s) {
       final t = s.data()?['lastNotifSeenAt'];
       _lastNotifSeen = t is Timestamp ? t.toDate() : null;
       _recountUnread();
     }).catchError((_) {});
-    db
+    _notifSub = db
         .collection('notifications')
         .doc(uid)
         .collection('pending')

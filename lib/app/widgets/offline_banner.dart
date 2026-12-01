@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import '../theme/vv2/vv2_tokens.dart';
+import '../theme/vv2/vv_icons.dart';
 
 class OfflineBanner extends StatefulWidget {
   final Widget child;
@@ -67,32 +69,47 @@ class _OfflineBannerState extends State<OfflineBanner>
             position: _slideAnim,
             child: SafeArea(
               bottom: false,
-              child: Material(
-                color: Colors.transparent,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEF4444),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.wifi_off_rounded,
-                          color: Colors.white, size: 18),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'Sem conexão — verifique sua internet',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            fontFamily: 'Poppins',
-                          ),
-                        ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Vv2.gutter,
+                  8,
+                  Vv2.gutter,
+                  0,
+                ),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Material(
+                    color: const Color(0xFFFFF1CC),
+                    elevation: 2,
+                    shadowColor: const Color(0x33000000),
+                    borderRadius: BorderRadius.circular(Vv2.rCard),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
                       ),
-                    ],
+                      child: Row(
+                        children: [
+                          const VvIcon(
+                            VvFn.offline,
+                            size: 20,
+                            color: Color(0xFF7A4B00),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Sem conexão. Verifique sua internet.',
+                              style: Vv2.t(
+                                14,
+                                20,
+                                700,
+                                color: const Color(0xFF5C3A00),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

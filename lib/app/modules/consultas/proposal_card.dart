@@ -1,9 +1,14 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../theme/vv2/vv_icons.dart';
 import 'package:http/http.dart' as http;
 import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/auth_widgets.dart';
+import '../../widgets/vv_sheet.dart';
 import '../profile/profile_controller.dart';
 
 const _amber = Color(0xFFF59E0B);
@@ -67,7 +72,7 @@ class _ProposalCardState extends State<ProposalCard> {
 
   Future<void> _answer(
     Object choice, {
-    required IconData icon,
+    required VvFn icon,
     required Color color,
     required String title,
     required String highlight,
@@ -79,6 +84,7 @@ class _ProposalCardState extends State<ProposalCard> {
     final ok = await showModalBottomSheet<Object>(
       context: context,
       backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder: (_) => ConfirmSheet(
         icon: icon,
         color: color,
@@ -94,7 +100,7 @@ class _ProposalCardState extends State<ProposalCard> {
     if (!mounted) return;
     setState(() => _busy = false);
     final relocated = err == null && choice == 'none' && proposalRelocated;
-    Get.snackbar(
+    vvSnack(
       err == null ? (relocated ? 'Escolha outro profissional' : okTitle) : 'Não foi possível',
       err ?? (relocated ? 'Veja quem atende no mesmo dia e horário.' : okMsg),
       snackPosition: SnackPosition.TOP,
@@ -139,7 +145,7 @@ class _ProposalCardState extends State<ProposalCard> {
                     ? null
                     : () => _answer(
                           i,
-                          icon: Icons.event_available_rounded,
+                          icon: VvFn.calendarCheck,
                           color: const Color(0xFF22C55E),
                           title: 'Confirmar este horário?',
                           highlight:
@@ -151,7 +157,7 @@ class _ProposalCardState extends State<ProposalCard> {
                           okMsg:
                               'Horário confirmado: ${item.proposals[i]['date']} às ${item.proposals[i]['time']}.',
                         ),
-                icon: const Icon(Icons.event_available_rounded, size: 20),
+                icon: const VvIcon(VvFn.calendarCheck, size: 20),
                 label: Text(
                     '${item.proposals[i]['date']} às ${item.proposals[i]['time']}',
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -175,7 +181,7 @@ class _ProposalCardState extends State<ProposalCard> {
                   ? null
                   : () => _answer(
                         'none',
-                        icon: Icons.groups_rounded,
+                        icon: VvFn.otherVets,
                         color: AppColors.primary,
                         title: 'Quer ver outros profissionais?',
                         highlight: 'Mesmo dia e horário',
@@ -185,7 +191,7 @@ class _ProposalCardState extends State<ProposalCard> {
                         okTitle: 'Pedido encerrado',
                         okMsg: 'O valor será estornado automaticamente.',
                       ),
-              icon: const Icon(Icons.groups_rounded, size: 22),
+              icon: const VvIcon(VvFn.otherVets, size: 22),
               label: const Text('Quero ver outros profissionais',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               style: OutlinedButton.styleFrom(
@@ -207,7 +213,7 @@ class _ProposalCardState extends State<ProposalCard> {
                   ? null
                   : () => _answer(
                         'cancel',
-                        icon: Icons.undo_rounded,
+                        icon: VvFn.refund,
                         color: AppColors.error,
                         title: 'Cancelar a consulta?',
                         highlight: 'Estorno total',
@@ -217,7 +223,7 @@ class _ProposalCardState extends State<ProposalCard> {
                         okTitle: 'Consulta cancelada',
                         okMsg: 'O valor será estornado automaticamente.',
                       ),
-              icon: const Icon(Icons.close_rounded, size: 22),
+              icon: const VvIcon(VvFn.close, size: 22),
               label: const Text('Prefiro cancelar a consulta',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               style: OutlinedButton.styleFrom(
@@ -283,9 +289,10 @@ class InstructionsCard extends StatelessWidget {
   }
 }
 
-/// Folha de confirmação que sobe de baixo (ícone, destaque e botões grandes).
+/// Folha de confirmação (padrão VvSheet): título, mensagem, destaque em
+/// cartão creme e ações em pílula.
 class ConfirmSheet extends StatelessWidget {
-  final IconData icon;
+  final VvFn icon;
   final Color color;
   final String title, highlight, message, confirmLabel;
   // Ação secundária opcional (ex.: "Cancelar e pedir estorno"): fecha a folha com 'extra'.
@@ -305,76 +312,41 @@ class ConfirmSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      padding: EdgeInsets.fromLTRB(24, 14, 24, 24 + MediaQuery.of(context).padding.bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-                color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(2)),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 32, color: color),
-          ),
-          const SizedBox(height: 16),
-          Text(title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textDark)),
-          const SizedBox(height: 8),
-          Text(highlight,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color)),
-          const SizedBox(height: 10),
-          Text(message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textMedium)),
-          const SizedBox(height: 22),
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: color,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-              child: Text(confirmLabel,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            ),
-          ),
-          const SizedBox(height: 8),
+    final destructive = color == AppColors.error;
+    final accent = destructive ? const Color(0xFF9B2C2C) : Vv2.primary;
+    return VvSheet(
+      title: title,
+      subtitle: message,
+      actions: [
+        VvPillButton(
+          label: confirmLabel,
+          kind: destructive ? VvPillKind.danger : VvPillKind.primary,
+          onTap: () => Navigator.of(context).pop(true),
+        ),
+        VvPillButton(
+          label: 'Voltar',
+          kind: VvPillKind.outlined,
+          onTap: () => Navigator.of(context).pop(false),
+        ),
+        if (extraLabel != null)
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Voltar',
-                style: TextStyle(fontSize: 15, color: AppColors.textMedium)),
+            onPressed: () => Navigator.of(context).pop('extra'),
+            child: Text(extraLabel!,
+                textAlign: TextAlign.center,
+                style: Vv2.t(14, 20, 700,
+                    color: extraColor == null ||
+                            extraColor == AppColors.error
+                        ? const Color(0xFF9B2C2C)
+                        : extraColor!)),
           ),
-          if (extraLabel != null)
-            TextButton(
-              onPressed: () => Navigator.of(context).pop('extra'),
-              child: Text(extraLabel!,
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: extraColor ?? AppColors.error)),
-            ),
-        ],
-      ),
+      ],
+      children: [
+        VvInfoCard(
+          leading: VvIcon(icon, color: accent, size: 22),
+          label: highlight,
+          labelColor: accent,
+        ),
+      ],
     );
   }
 }

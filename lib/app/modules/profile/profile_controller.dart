@@ -1,3 +1,4 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -74,6 +75,8 @@ class ConsultationHistory {
   final String vetId;
   final String rejectReason; // motivo do encerramento (relocation_declined, no_response...)
   final String petPhotoBase64;
+  final int petCount; // animais no pedido (1 = um só)
+  final String petSpecies;
   final String paymentStatus;
   // Sugestão de novos horários do profissional (proposalStatus = awaiting_tutor)
   final String proposalStatus;
@@ -108,6 +111,8 @@ class ConsultationHistory {
     this.vetId = '',
     this.rejectReason = '',
     this.petPhotoBase64 = '',
+    this.petCount = 1,
+    this.petSpecies = '',
     this.paymentStatus = '',
     this.proposalStatus = '',
     this.proposals = const [],
@@ -301,7 +306,7 @@ class ProfileController extends GetxController {
       final base64Str = 'data:image/jpeg;base64,${base64Encode(bytes)}';
       await _firestore.collection('users').doc(uid).update({'photoBase64': base64Str});
       userPhotoUrl.value = base64Str;
-      Get.snackbar('Foto atualizada', 'Sua foto de perfil foi salva.',
+      vvSnack('Foto atualizada', 'Sua foto de perfil foi salva.',
           snackPosition: SnackPosition.TOP,
           backgroundColor: const Color(0xFF22C55E),
           colorText: const Color(0xFFFFFFFF),
@@ -309,7 +314,7 @@ class ProfileController extends GetxController {
           borderRadius: 12,
           duration: const Duration(seconds: 3));
     } catch (_) {
-      Get.snackbar('Erro', 'Não foi possível salvar a foto.',
+      vvSnack('Erro', 'Não foi possível salvar a foto.',
           snackPosition: SnackPosition.TOP,
           backgroundColor: const Color(0xFFEF4444),
           colorText: const Color(0xFFFFFFFF),
@@ -408,7 +413,7 @@ class ProfileController extends GetxController {
       return true;
     }
     if (savedCards.length >= maxCards) {
-      Get.snackbar('Limite de cartões',
+      vvSnack('Limite de cartões',
           'Você pode salvar até $maxCards cartões. Exclua um para adicionar outro.',
           snackPosition: SnackPosition.TOP);
       return false;
@@ -541,6 +546,8 @@ class ProfileController extends GetxController {
           vetId: (d['vetId'] ?? '').toString(),
           rejectReason: (d['rejectReason'] ?? '').toString(),
           petPhotoBase64: photo,
+          petCount: (d['petCount'] as num?)?.toInt() ?? 1,
+          petSpecies: (d['petSpecies'] ?? '').toString(),
           prontuario: d['prontuario'] != null
               ? {
                   ...(d['prontuario'] as Map<String, dynamic>),
@@ -680,7 +687,7 @@ class ProfileController extends GetxController {
       Get.offAllNamed(Routes.login);
       return true;
     } catch (e) {
-      Get.snackbar(
+      vvSnack(
         'Erro ao encerrar conta',
         e.toString().replaceFirst('Exception: ', ''),
         snackPosition: SnackPosition.TOP,

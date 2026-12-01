@@ -1,10 +1,14 @@
+import '../../widgets/vv_snack.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../theme/vv2/vv_icons.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/vv_header.dart';
 import '../profile/profile_controller.dart';
 import '../consultas/paid_extras_card.dart';
 import 'anexos_links.dart';
@@ -28,53 +32,24 @@ class ProntuarioView extends StatelessWidget {
         List<Map<String, dynamic>>.from(p['complementos'] ?? []);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Vv2Pastel.cream,
       body: Column(
         children: [
-          // Header
-          Material(
-            color: AppColors.primary,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 20, 20),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new,
-                          color: Colors.white, size: 20),
-                      onPressed: () => Get.back(),
-                    ),
-                    const Text('🐾', style: TextStyle(fontSize: 22)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Prontuário de ${item.petName}',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Poppins')),
-                          Text('${item.vetName} · ${item.date}',
-                              style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                  fontFamily: 'Poppins')),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Baixar / Compartilhar PDF',
-                      icon: const Icon(Icons.picture_as_pdf_rounded,
-                          color: Colors.white, size: 22),
-                      onPressed: () => _openPdfPreview(
-                          context, item, peso, vacinas, medicamentos,
-                          observacoes, complementos),
-                    ),
-                  ],
-                ),
+          VvGradientHeader(
+            title: 'Prontuário',
+            onBack: () => Get.back(),
+            trailing: Material(
+              color: Vv2.surface,
+              shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: 'Baixar / Compartilhar PDF',
+                constraints:
+                    const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const VvIcon(VvFn.pdf,
+                    color: Vv2.onPrimaryContainer, size: 22),
+                onPressed: () => _openPdfPreview(
+                    context, item, peso, vacinas, medicamentos,
+                    observacoes, complementos),
               ),
             ),
           ),
@@ -82,21 +57,25 @@ class ProntuarioView extends StatelessWidget {
           // Conteúdo
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(
+                  Vv2.gutter, 20, Vv2.gutter, Vv2.gutter),
               children: [
+                Text('${item.petName} · ${item.vetName} · ${item.date}',
+                    style: Vv2.t(14, 20, 400, color: Vv2.textSecondary)),
+                const SizedBox(height: 12),
                 // Banner VetVem
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.06),
+                    color: Vv2.primary.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.2)),
+                        color: Vv2.primary.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.verified_rounded,
-                          color: AppColors.primary, size: 18),
+                      const VvIcon(VvFn.verified,
+                          color: Vv2.primary, size: 18),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -104,7 +83,7 @@ class ProntuarioView extends StatelessWidget {
                           style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primary),
+                              color: Vv2.primary),
                         ),
                       ),
                       if (editedAt != null)
@@ -130,7 +109,7 @@ class ProntuarioView extends StatelessWidget {
                 // Peso
                 if (peso.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.monitor_weight_outlined,
+                    icon: VvFn.weight,
                     color: AppColors.textMedium,
                     title: 'Peso registrado',
                     child: Text('$peso kg',
@@ -145,7 +124,7 @@ class ProntuarioView extends StatelessWidget {
                 // Vacinas
                 if (vacinas.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.vaccines_outlined,
+                    icon: VvFn.vaccine,
                     color: const Color(0xFF22C55E),
                     title: 'Vacinas aplicadas',
                     child: Column(
@@ -154,7 +133,7 @@ class ProntuarioView extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
                             children: [
-                              const Icon(Icons.check_circle_rounded,
+                              const VvIcon(VvFn.success,
                                   size: 14, color: Color(0xFF22C55E)),
                               const SizedBox(width: 8),
                               Expanded(
@@ -188,7 +167,7 @@ class ProntuarioView extends StatelessWidget {
                 // Medicamentos
                 if (medicamentos.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.medication_outlined,
+                    icon: VvFn.medication,
                     color: const Color(0xFF3B82F6),
                     title: 'Medicamentos prescritos',
                     child: Column(
@@ -235,7 +214,7 @@ class ProntuarioView extends StatelessWidget {
                 // Observações
                 if (observacoes.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.notes_rounded,
+                    icon: VvFn.notes,
                     color: const Color(0xFFF59E0B),
                     title: 'Observações clínicas',
                     child: Text(observacoes,
@@ -250,8 +229,8 @@ class ProntuarioView extends StatelessWidget {
                 // Anexos (fotos e PDFs enviados pelo veterinário)
                 if ((p['anexos'] as List?)?.isNotEmpty == true) ...[
                   _Section(
-                    icon: Icons.attach_file_rounded,
-                    color: AppColors.primary,
+                    icon: VvFn.attachment,
+                    color: Vv2.primary,
                     title: 'Anexos',
                     child: AnexosLinks(items: p['anexos'] as List),
                   ),
@@ -261,7 +240,7 @@ class ProntuarioView extends StatelessWidget {
                 // Complementos
                 if (complementos.isNotEmpty) ...[
                   _Section(
-                    icon: Icons.add_comment_rounded,
+                    icon: VvFn.addendum,
                     color: const Color(0xFF8B5CF6),
                     title: 'Complementos (${complementos.length})',
                     child: Column(
@@ -307,12 +286,12 @@ class ProntuarioView extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.05),
+                    color: Vv2.primary.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.lock_outline,
+                      VvIcon(VvFn.lock,
                           size: 14, color: AppColors.textLight),
                       SizedBox(width: 8),
                       Expanded(
@@ -333,14 +312,10 @@ class ProntuarioView extends StatelessWidget {
                   onPressed: () => _openPdfPreview(
                       context, item, peso, vacinas, medicamentos,
                       observacoes, complementos),
-                  icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                  icon: const VvIcon(VvFn.pdf, size: 18),
                   label: const Text('Ver / Baixar PDF'),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
+                    foregroundColor: Vv2.onPrimaryContainer,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -369,9 +344,7 @@ class ProntuarioView extends StatelessWidget {
       );
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao gerar PDF: $e')),
-        );
+        vvSnack('Erro', 'Não foi possível gerar o PDF: $e', kind: VvSnackKind.error);
       }
     }
   }
@@ -790,7 +763,7 @@ class ProntuarioView extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  final IconData icon;
+  final VvFn icon;
   final Color color;
   final String title;
   final Widget child;
@@ -804,27 +777,28 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(Vv2.rCard),
+        border: Border.all(color: Vv2.pressedSurface),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: color),
-              const SizedBox(width: 6),
-              Text(title,
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: color)),
+              VvIcon(icon, size: 18, color: Vv2.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(title, style: Vv2.t(15, 20, 700)),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           child,
         ],
       ),
