@@ -1,9 +1,10 @@
 // Sincroniza profissionais aprovados (Firestore users/{uid}) com o diretório
 // do site (vetvem.com.br/profissionais/ — mu-plugin vetvem-veterinarios).
 //
-// Só trafegam campos PÚBLICOS: nome, CRMV, bio, categorias, espécies, faixa de
-// preço, área de atuação (estado/cidades/bairros) e foto. Nunca telefone,
-// e-mail, endereço residencial, PIX ou documentos.
+// Só trafegam campos PÚBLICOS: nome, CRMV, bio, categorias, espécies, serviços
+// com preço, disponibilidade e dias de atendimento, área de atuação
+// (estado/cidades/bairros) e foto. Nunca telefone, e-mail, endereço
+// residencial, PIX ou documentos.
 //
 // Duas vias, para não depender de uma só:
 //  - syncProfessionalToSite: em tempo real, a cada mudança relevante no perfil;
@@ -79,6 +80,12 @@ function buildPayload(uid, d, { withPhotoBytes }) {
     estado: String(area.estado || "").trim().toUpperCase(),
     cidades,
     precos: (d.services || []).map((s) => parsePrice(s.price)).filter((p) => p > 0),
+    // Base das páginas de bairro e dos preços "a partir de" do site.
+    servicos: (d.services || [])
+      .map((s) => ({ nome: String(s.name || "").trim(), preco: parsePrice(s.price) }))
+      .filter((s) => s.nome && s.preco > 0),
+    disponivel: d.isAvailable !== false,
+    dias: Array.isArray(d.availableDays) ? d.availableDays.map(String) : [],
     photo: photo ? (withPhotoBytes ? photo : { hash: photo.hash }) : null,
   };
 }
