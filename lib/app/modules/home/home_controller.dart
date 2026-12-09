@@ -326,11 +326,15 @@ class HomeController extends GetxController {
     }
   }
 
+  bool _inboxDual = false;
+
   void _listenNotifications(String uid) {
     final db = FirebaseFirestore.instance;
     db.collection('users').doc(uid).get().then((s) {
       final t = s.data()?['lastNotifSeenAt'];
       _lastNotifSeen = t is Timestamp ? t.toDate() : null;
+      // Profissional usando o Tutor: só os avisos marcados para o Tutor.
+      _inboxDual = s.data()?['role'] == 'professional';
       _recountUnread();
     }).catchError((_) {});
     _notifSub = db
@@ -341,7 +345,10 @@ class HomeController extends GetxController {
         .limit(20)
         .snapshots()
         .listen((snap) {
-      notifications.value = snap.docs.map((d) {
+      notifications.value = snap.docs.where((d) {
+        final a = d.data()['audience'];
+        return a != 'pro' && (!_inboxDual || a == 'tutor');
+      }).map((d) {
         final x = d.data();
         final t = x['createdAt'];
         return {

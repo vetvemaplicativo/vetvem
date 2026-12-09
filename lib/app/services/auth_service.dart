@@ -72,15 +72,21 @@ class AuthService extends GetxService {
         email: email.trim(),
         password: password,
       );
-      // Verifica se é um tutor — bloqueia profissionais tentando logar aqui
+      // Tutor entra normalmente. Profissional também entra (usa o app como
+      // tutor, sem perder o papel): o inverso — tutor virar profissional — é
+      // barrado no Pro. Qualquer outro papel segue bloqueado.
       final doc = await _firestore
           .collection('users')
           .doc(credential.user!.uid)
           .get();
-      if (doc.exists && doc.data()?['role'] != 'tutor') {
+      final role = doc.data()?['role'];
+      if (doc.exists && role != 'tutor' && role != 'professional') {
         await _firebase.signOut();
         throw const AuthException(
-            'Esta conta é de um profissional. Use o app VetVem Pro.');
+            'Esta conta não pode ser usada neste app.');
+      }
+      if (role == 'professional') {
+        await _enableTutorForProfessional(credential.user!.uid, doc.data());
       }
     } on FirebaseAuthException catch (e) {
       throw _mapError(e);
@@ -138,6 +144,23 @@ class AuthService extends GetxService {
     }
   }
 
+  /// Marca a conta de um profissional como "também tutor". O papel continua
+  /// `professional` (vitrine, repasses e site dependem dele); `tutor_enabled`
+  /// só diz ao servidor que existem dois apps com tokens e caixas separados.
+  Future<void> _enableTutorForProfessional(
+      String uid, Map<String, dynamic>? data) async {
+    if (data?['tutor_enabled'] == true) return;
+    try {
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .set({'tutor_enabled': true}, SetOptions(merge: true));
+    } catch (_) {
+      // Sem a marca o servidor trata como conta comum; tenta de novo no
+      // próximo login.
+    }
+  }
+
   Future<void> signInWithGoogle() async {
     try {
       final googleUser = await GoogleSignIn().signIn();
@@ -152,13 +175,12 @@ class AuthService extends GetxService {
       final userCredential = await _firebase.signInWithCredential(credential);
       final user = userCredential.user!;
 
-      // Verifica se é um profissional tentando logar no app cliente
+      // Profissional pode usar o app como tutor (mantém o papel e ganha a
+      // marca tutor_enabled, que separa as notificações de cada app).
       final doc = await _firestore.collection('users').doc(user.uid).get();
-      if (doc.exists && doc.data()?['role'] == 'professional') {
-        await _firebase.signOut();
-        await GoogleSignIn().signOut();
-        throw const AuthException(
-            'Esta conta é de um profissional. Use o app VetVem Pro.');
+      if (doc.data()?['role'] == 'professional') {
+        await _enableTutorForProfessional(user.uid, doc.data());
+        return;
       }
 
       // Cria o perfil se for primeiro login. Checa 'role' (não doc.exists)
@@ -213,12 +235,11 @@ class AuthService extends GetxService {
         await user.updateDisplayName(appleName);
       }
 
-      // Verifica se é um profissional tentando logar no app cliente
+      // Profissional pode usar o app como tutor (ver signInWithGoogle).
       final doc = await _firestore.collection('users').doc(user.uid).get();
-      if (doc.exists && doc.data()?['role'] == 'professional') {
-        await _firebase.signOut();
-        throw const AuthException(
-            'Esta conta é de um profissional. Use o app VetVem Pro.');
+      if (doc.data()?['role'] == 'professional') {
+        await _enableTutorForProfessional(user.uid, doc.data());
+        return;
       }
 
       // Cria documento no Firestore se for primeiro login

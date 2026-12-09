@@ -77,7 +77,10 @@ class NotificationService {
       }
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;
-      await _firestore.collection('users').doc(uid).update({'fcmToken': token});
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .update({await _tokenField(uid): token});
     } catch (e) {
       debugPrint('NotificationService._saveToken falhou: $e');
     }
@@ -86,13 +89,40 @@ class NotificationService {
   static Future<void> _updateToken(String token) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
-    await _firestore.collection('users').doc(uid).update({'fcmToken': token});
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .update({await _tokenField(uid): token});
   }
 
+  // Conta de profissional usando o app do Tutor: o token do Tutor fica em
+  // fcmTokenTutor (fcmToken é do Pro), para cada app receber só os seus avisos.
+  static String? _proUid;
+  static Future<bool> _isProfessional(String uid) async {
+    if (_proUid == uid) return true;
+    try {
+      final d = await _firestore.collection('users').doc(uid).get();
+      if (d.data()?['role'] == 'professional') {
+        _proUid = uid;
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  static Future<String> _tokenField(String uid) async =>
+      await _isProfessional(uid) ? 'fcmTokenTutor' : 'fcmToken';
+
   // Escuta coleção notifications/{uid} no Firestore
-  static void _listenFirestoreNotifications() {
+  static Future<void> _listenFirestoreNotifications() async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
+
+    // Profissional no app do Tutor: só vale o que o servidor marcou como
+    // audience 'tutor' (a marca chega logo depois da criação → também olha
+    // alterações). Aviso de 'pro' nunca é mostrado nem marcado como lido aqui.
+    final dual = await _isProfessional(uid);
+    final handled = <String>{};
 
     _sub?.cancel();
     _sub = _firestore
@@ -103,8 +133,14 @@ class NotificationService {
         .snapshots()
         .listen((snap) {
       for (final change in snap.docChanges) {
-        if (change.type == DocumentChangeType.added) {
+        if (change.type == DocumentChangeType.removed) continue;
+        if (change.type == DocumentChangeType.modified && !dual) continue;
+        {
           final d = change.doc.data() ?? {};
+          final audience = d['audience'];
+          if (audience == 'pro') continue;
+          if (dual && audience != 'tutor') continue;
+          if (!handled.add(change.doc.id)) continue;
           // pushed=true: o push FCM já exibiu esta notificação (app fechado).
           // Freshness: fallback para docs antigos sem push (ex.: sem token).
           final ts = d['createdAt'];

@@ -72,6 +72,7 @@ async function verifyAdmin(req, res) {
 // additionalPrice (opcional; padrão = price) em cada adicional.
 // Compatível com apps antigos: 1 animal => mesmo valor de antes. Se o serviço
 // não for achado no catálogo, mantém o valor enviado pelo app (e registra aviso).
+const pushAudience = require("./push_audience");
 const { priceForService, priceForServices, serviceNamesOf, toNum, petLabel } = require("./appointment_amount");
 const { quoteTravel, ORS_SECRET, AWESOME_SECRET } = require("./travel_core");
 const TRAVEL_ERRORS = {
@@ -626,15 +627,29 @@ exports.sendPush = onDocumentCreated(
 
     const userDoc = await admin.firestore().collection("users").doc(uid).get();
     const user = userDoc.data() || {};
-    const token = user.fcmToken;
+
+    // Profissional que também é tutor: decide a qual app a notificação pertence
+    // (pelo agendamento citado) e grava `audience` para a caixa de cada app filtrar.
+    let audience = null;
+    if (pushAudience.isDual(user)) {
+      let appt = null;
+      if (appointmentId) {
+        try {
+          const s = await admin.firestore().collection("appointments").doc(appointmentId).get();
+          appt = s.exists ? s.data() : null;
+        } catch (e) { console.error("sendPush/audience:", e.message); }
+      }
+      audience = pushAudience.audienceOf(user, uid, appt, data);
+      if (data.audience !== audience) {
+        try { await event.data.ref.update({ audience }); } catch (e) { console.error("sendPush/audience update:", e.message); }
+      }
+    }
+    // Canal Android e token corretos por app (tutor × Pro)
+    const { tokenField, token, channelId } = pushAudience.targetOf(user, audience);
     if (!token) {
-      console.log(`sendPush: usuário ${uid} sem fcmToken, pulando.`);
+      console.log(`sendPush: usuário ${uid} sem ${tokenField}, pulando.`);
       return;
     }
-    // Canal Android correto por app (tutor × Pro)
-    const channelId = user.role === "professional"
-      ? "vetvem_pro_channel_v2"
-      : "vetvem_channel_v2";
 
     try {
       await admin.messaging().send({
@@ -673,8 +688,8 @@ exports.sendPush = onDocumentCreated(
       if (e.code === "messaging/registration-token-not-registered" ||
           e.code === "messaging/invalid-registration-token") {
         await admin.firestore().collection("users").doc(uid)
-          .update({ fcmToken: admin.firestore.FieldValue.delete() });
-        console.log(`sendPush: token inválido de ${uid} removido.`);
+          .update({ [tokenField]: admin.firestore.FieldValue.delete() });
+        console.log(`sendPush: token (${tokenField}) inválido de ${uid} removido.`);
       } else {
         console.error("sendPush error:", e.message);
       }
@@ -1637,6 +1652,7 @@ exports.deleteAccount = onRequest(
         pixKeys: admin.firestore.FieldValue.delete(),
         addresses: admin.firestore.FieldValue.delete(),
         fcmToken: admin.firestore.FieldValue.delete(),
+        fcmTokenTutor: admin.firestore.FieldValue.delete(),
         mpCustomerId: admin.firestore.FieldValue.delete(),
         blocked: true,
         accountStatus: "deleted",

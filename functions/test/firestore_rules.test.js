@@ -85,6 +85,9 @@ test("portal continua funcionando: agendamentos legíveis, lista de espera, cria
     tutorId: "phone1", vetId: VET, vetName: "Dra. Ana", status: "pending_confirmation",
   }));
   await assertFails(phone().collection("appointments").add({ tutorId: "outro", vetId: VET }));
+  // profissional que também é tutor não agenda consigo mesmo
+  await assertFails(vet().collection("appointments").add({ tutorId: VET, vetId: VET, status: "pending_confirmation" }));
+  await assertSucceeds(vet().collection("appointments").add({ tutorId: VET, vetId: "vet2", status: "pending_confirmation" }));
 });
 
 test("dono e admin continuam lendo o users completo", async () => {

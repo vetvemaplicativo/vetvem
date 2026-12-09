@@ -102,6 +102,8 @@ service cloud.firestore {
       // nascem no servidor (Cloud Function), nunca no cliente.
       allow create: if request.auth != null
           && request.resource.data.tutorId == request.auth.uid
+          // Profissional que também usa o app do Tutor não agenda consigo mesmo.
+          && request.resource.data.get('vetId', '') != request.auth.uid
           && !request.resource.data.keys().hasAny(['historico_status', 'viewedAt']);
       // Só o tutor dono ou o vet vinculado atualizam — e nunca os campos
       // de pagamento/repasse/histórico (exclusivos das functions via Admin SDK)

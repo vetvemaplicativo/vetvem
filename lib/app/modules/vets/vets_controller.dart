@@ -334,7 +334,9 @@ class VetsController extends GetxController {
       // servidor — o app não baixa mais os agendamentos de todo mundo.
       // professionals_public só contém profissionais aprovados e não bloqueados
       // (a function remove o doc quando deixam de ser) — não há o que filtrar.
-      final firestoreVets = snap.docs.map((doc) {
+      // Profissional usando o app como tutor não vê (nem agenda) a si mesmo.
+      final myUid = FirebaseAuth.instance.currentUser?.uid;
+      final firestoreVets = snap.docs.where((doc) => doc.id != myUid).map((doc) {
         final d = doc.data();
         final cats = List<String>.from(d['categories'] ?? []);
         final srvData = List<Map<String, dynamic>>.from(d['services'] ?? []);
