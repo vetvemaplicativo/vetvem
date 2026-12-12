@@ -1757,3 +1757,6 @@ Object.assign(exports, require("./admin_contacts"));
 
 // Lembretes de consulta (véspera 18h e 2h antes, profissional e tutor)
 Object.assign(exports, require("./lembretes"));
+
+// Aviso de repasse ao profissional só quando o admin marca como pago no painel.
+exports.payoutPaidNotify = require("./repasse_pago").payoutPaidNotify;
