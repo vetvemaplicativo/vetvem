@@ -7,6 +7,7 @@ const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const axios = require("axios");
 const L = require("./lembretes_lib");
+const P = require("./lembrete_pendente_lib");
 const { petLabel } = require("./appointment_amount");
 
 const RESEND_SECRET = defineSecret("RESEND_API_KEY");
@@ -73,5 +74,32 @@ exports.consultaLembretes = onSchedule(
       total += (await sendDueReminders(doc, now, resendKey)).length;
     }
     console.log(`consultaLembretes: ${total} lembrete(s) enviado(s).`);
+  }
+);
+
+// Lembretes ao profissional enquanto um pedido pago espera resposta (regras em lembrete_pendente_lib.js).
+// A rotina de expiração (expireUnanswered) segue dona do prazo; aqui só se avisa mais vezes.
+exports.pedidoPendenteLembretes = onSchedule(
+  { cpu: "gcf_gen1", schedule: "*/5 * * * *", timeZone: "America/Sao_Paulo", region: "southamerica-east1" },
+  async () => {
+    const nowMs = Date.now();
+    const snap = await admin.firestore().collection("appointments")
+      .where("status", "==", "pending_confirmation").get();
+    let total = 0;
+    for (const doc of snap.docs) {
+      const appt = doc.data();
+      const due = P.pendingReminderDue(appt, nowMs);
+      if (!due) continue;
+      // marca antes de enviar: melhor perder um aviso do que duplicar
+      await doc.ref.update({ pendingReminders: { count: due.n, lastAtMs: nowMs } });
+      try {
+        const msg = P.buildMessage(appt, petLabel(appt, "o pet"), due.leftMin);
+        await notify(appt.vetId, msg.title, msg.body, { tipo: "lembrete_pendente", appointmentId: doc.id });
+        total++;
+      } catch (e) {
+        console.error(`pedidoPendenteLembretes: falha em ${doc.id}:`, e.message);
+      }
+    }
+    console.log(`pedidoPendenteLembretes: ${total} lembrete(s) enviado(s).`);
   }
 );
