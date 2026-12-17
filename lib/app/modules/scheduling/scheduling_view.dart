@@ -261,15 +261,23 @@ class _SchedulingForm extends GetView<SchedulingController> {
 
                   const SizedBox(height: 24),
 
-                  // ── Observações ──────────────────────────────────────────
+                  // ── Motivo do atendimento (obrigatório) ─────────────────
+                  const _SectionTitle('Motivo do atendimento'),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Conte em poucas palavras o que está acontecendo com seu pet ou o que você precisa.',
+                    style: Vv2.t(15, 22, 400, color: Vv2.textSecondary),
+                  ),
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: controller.notesController,
-                    maxLines: 3,
-                    minLines: 2,
+                    maxLines: 4,
+                    minLines: 3,
+                    maxLength: 500,
                     textCapitalization: TextCapitalization.sentences,
                     style: Vv2.bodyLarge,
-                    decoration: regDecoration('Observações',
-                        hint: 'Ex.: meu pet é assustado com barulho (opcional)'),
+                    decoration: regDecoration('Motivo',
+                        hint: 'Ex.: vacina anual; coceira há 3 dias; check-up'),
                   ),
 
                   const SizedBox(height: 24),

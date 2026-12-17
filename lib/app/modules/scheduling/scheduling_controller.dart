@@ -372,6 +372,12 @@ class SchedulingController extends GetxController {
           snackPosition: SnackPosition.TOP);
       return;
     }
+    // O profissional lê o motivo antes de aceitar: é obrigatório.
+    if (notesController.text.trim().length < 5) {
+      vvSnack('Atenção', 'Conte o motivo do atendimento (vacina, coceira, check-up...)',
+          snackPosition: SnackPosition.TOP);
+      return;
+    }
 
     // Deslocamento por km: o valor calculado precisa estar pronto (é o mesmo que será cobrado).
     if (usesTravelByKm) {
